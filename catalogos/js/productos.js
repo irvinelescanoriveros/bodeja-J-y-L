@@ -5,6 +5,9 @@ import { dinero, cantidad } from '../../comun/js/formato.js';
 import { crearTabla } from '../../comun/js/tablas.js';
 import { crearInsignia } from '../../comun/js/estados.js';
 import { crearFormulario } from '../../comun/js/formularios.js';
+import { crearTarjetaProducto, crearListaTarjetas } from '../../comun/js/tarjetas.js';
+import { crearImagenProducto, codigoValidoParaFoto, marcarFotoNueva } from '../../comun/js/imagenes.js';
+import { reducirImagen } from '../../comun/js/fotos.js';
 import * as api from './api.js';
 
 const TIPOS = { venta: 'Para la venta', insumo: 'Insumo', producido: 'Producido' };
@@ -55,15 +58,23 @@ export function iniciarProductos(raiz) {
     btnCancelar.type = 'button';
     botones.append(btnGuardar, btnCancelar);
 
+    // ---- foto (solo con el producto ya guardado)
+    const zonaFoto = el('div', 'zona-foto');
+    const inpFoto = document.createElement('input');
+    inpFoto.type = 'file';
+    inpFoto.accept = 'image/*';
+    inpFoto.setAttribute('capture', 'environment');
+    inpFoto.hidden = true;
+
     // ---- presentaciones (solo con el producto ya guardado)
     const zonaPres = el('div', 'presentaciones');
-    tarjeta.append(titulo, contForm, error, botones, zonaPres);
+    tarjeta.append(titulo, zonaFoto, contForm, error, botones, zonaPres);
     raiz.append(barra, contLista, tarjeta);
 
     function construirFormulario() {
         formulario = crearFormulario([
             { nombre: 'codigo', etiqueta: 'Código', tipo: 'texto', maximo: 30,
-              ayuda: 'También es el nombre de la foto: imagenes/productos/CODIGO.jpg' },
+              ayuda: 'También es el nombre de la foto del producto.' },
             { nombre: 'nombre', etiqueta: 'Nombre', tipo: 'texto', maximo: 120 },
             { nombre: 'categoria_id', etiqueta: 'Categoría', tipo: 'select', vacioTexto: 'Elige una categoría',
               opciones: estado.categorias.filter((c) => c.activo).map((c) => [c.id, c.nombre]) },
@@ -92,23 +103,73 @@ export function iniciarProductos(raiz) {
             (!t || p.codigo.toLowerCase().includes(t) || p.nombre.toLowerCase().includes(t)));
     }
 
+    function crearTarjeta(p) {
+        const editar = el('button', 'boton boton-secundario', 'Editar');
+        editar.type = 'button';
+        editar.addEventListener('click', () => abrir(p));
+        const quien = [p.categoria && p.categoria.nombre, p.marca && p.marca.nombre].filter(Boolean).join(' · ');
+        return crearTarjetaProducto({
+            codigo: p.codigo,
+            nombre: p.nombre,
+            lineas: [
+                p.codigo,
+                quien,
+                `${dinero(p.precio_venta)} por ${p.unidad_base === 'kilo' ? 'kilo' : 'unidad'} · mín. ${cantidad(p.stock_minimo)}`
+            ],
+            insignias: p.activo ? [] : [crearInsignia(['Inactivo', 'error'])],
+            acciones: [editar]
+        });
+    }
+
     function dibujar() {
-        contLista.replaceChildren(crearTabla([
-            { titulo: 'Código', celda: (p) => p.codigo },
-            { titulo: 'Producto', celda: (p) => p.nombre },
-            { titulo: 'Categoría', celda: (p) => (p.categoria && p.categoria.nombre) || '—' },
-            { titulo: 'Marca', celda: (p) => (p.marca && p.marca.nombre) || '—' },
-            { titulo: 'Unidad', celda: (p) => UNIDADES[p.unidad_base] || p.unidad_base },
-            { titulo: 'Precio venta', num: true, celda: (p) => dinero(p.precio_venta) },
-            { titulo: 'Stock mín.', num: true, celda: (p) => cantidad(p.stock_minimo) },
-            { titulo: 'Estado', celda: (p) => crearInsignia(p.activo ? ['Activo', 'exito'] : ['Inactivo', 'error']) },
-            { titulo: '', celda: (p) => {
-                const b = el('button', 'boton boton-secundario', 'Editar');
-                b.type = 'button';
-                b.addEventListener('click', () => abrir(p));
-                return b;
-            } }
-        ], filtrados(), { vacio: 'No hay productos para mostrar.' }));
+        const filas = filtrados();
+        contLista.replaceChildren(crearListaTarjetas(filas.map(crearTarjeta), { vacio: 'No hay productos para mostrar.' }));
+    }
+
+    // ---- foto del producto
+    async function alElegirFoto() {
+        const producto = estado.editando;
+        const archivo = inpFoto.files[0];
+        if (!producto || !archivo) return;
+        const boton = zonaFoto.querySelector('button');
+        const nota = zonaFoto.querySelector('.campo-ayuda');
+        if (boton) boton.disabled = true;
+        if (nota) nota.textContent = 'Preparando y subiendo la foto…';
+        try {
+            const normal = await reducirImagen(archivo, { ladoMaximo: 800, bytesMaximos: 150 * 1024 });
+            const mini = await reducirImagen(archivo, { ladoMaximo: 320, bytesMaximos: 40 * 1024 });
+            await api.subirFotoProducto(producto.codigo, normal, mini);
+            marcarFotoNueva(producto.codigo);
+            mostrarMensaje('Foto guardada.', 'exito');
+            dibujar();
+        } catch (e) {
+            mostrarError(e);
+        } finally {
+            inpFoto.value = '';
+            dibujarFoto();
+        }
+    }
+
+    function dibujarFoto() {
+        zonaFoto.replaceChildren(inpFoto);
+        const producto = estado.editando;
+        if (!producto) {
+            zonaFoto.appendChild(el('p', 'campo-ayuda', 'Guarda el producto para poder agregarle la foto.'));
+            return;
+        }
+        const fila = el('div', 'foto-fila');
+        fila.appendChild(crearImagenProducto(producto.codigo, 'Foto del producto'));
+        const lado = el('div');
+        const permitida = codigoValidoParaFoto(producto.codigo);
+        const btn = el('button', 'boton boton-secundario', 'Tomar o cambiar foto');
+        btn.type = 'button';
+        btn.disabled = !permitida;
+        btn.addEventListener('click', () => inpFoto.click());
+        lado.append(btn, el('p', 'campo-ayuda', permitida
+            ? 'Se guarda en dos tamaños (normal y miniatura). Si cambias el código del producto, la foto queda con el código anterior.'
+            : 'Este código tiene símbolos que no se pueden usar en el nombre de una foto (solo letras, números, - _ .).'));
+        fila.appendChild(lado);
+        zonaFoto.appendChild(fila);
     }
 
     // ---- presentaciones
@@ -174,6 +235,7 @@ export function iniciarProductos(raiz) {
         if (producto) formulario.poner(producto);
         error.hidden = true;
         tarjeta.hidden = false;
+        dibujarFoto();
         dibujarPresentaciones();
         tarjeta.scrollIntoView({ behavior: 'smooth', block: 'center' });
         formulario.enfocar();
@@ -196,6 +258,7 @@ export function iniciarProductos(raiz) {
 
     btnNuevo.addEventListener('click', () => abrir(null));
     btnCancelar.addEventListener('click', cerrar);
+    inpFoto.addEventListener('change', alElegirFoto);
     buscador.addEventListener('input', dibujar);
     chkInactivos.addEventListener('change', dibujar);
 

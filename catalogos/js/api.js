@@ -1,6 +1,7 @@
 // catalogos/js/api.js
 // ÚNICO archivo de Catalogos que habla con Supabase.
 import { supabase } from '../../comun/js/supabase.js';
+import { BUCKET_FOTOS, claveFotoProducto } from '../../comun/js/imagenes.js';
 
 function resultado({ data, error }) {
     if (error) throw error;
@@ -62,4 +63,14 @@ export async function guardarPresentacion(x) {
         p_id: x.id, p_producto_id: x.producto_id, p_nombre: x.nombre,
         p_unidades_base: x.unidades_base, p_activo: x.activo
     }));
+}
+
+// ---- foto del producto (bucket publico "productos"): normal y miniatura. Si ya existian, las reemplaza.
+export async function subirFotoProducto(codigo, normal, miniatura) {
+    const cubo = supabase.storage.from(BUCKET_FOTOS);
+    const opciones = { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' };
+    const a = await cubo.upload(claveFotoProducto(codigo, false), normal, opciones);
+    if (a.error) throw a.error;
+    const b = await cubo.upload(claveFotoProducto(codigo, true), miniatura, opciones);
+    if (b.error) throw b.error;
 }

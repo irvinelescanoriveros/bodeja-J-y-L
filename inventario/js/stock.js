@@ -8,6 +8,7 @@ import { mostrarMensaje, mostrarError, traducirError } from '../../comun/js/mens
 import { dinero, cantidad, fecha } from '../../comun/js/formato.js';
 import { crearTabla } from '../../comun/js/tablas.js';
 import { crearInsignia, ESTADOS_LOTE } from '../../comun/js/estados.js';
+import { crearTarjetaProducto, crearListaTarjetas } from '../../comun/js/tarjetas.js';
 import * as api from './api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,17 +43,26 @@ function dibujarProductos() {
     const valor = filas.reduce((s, p) => s + Number(p.valor_stock), 0);
     $('resumen').textContent = `${filas.length} producto(s) · valor del stock a costo real: ${dinero(valor)}`;
 
-    $('tablaProductos').replaceChildren(crearTabla([
-        { titulo: 'Código', celda: (p) => p.codigo },
-        { titulo: 'Producto', celda: (p) => p.producto },
-        { titulo: 'Stock', num: true, celda: (p) => `${cantidad(p.stock)} ${textoUnidad(p.unidad_base)}` },
-        { titulo: 'Defectuoso', num: true, celda: (p) => Number(p.stock_defectuoso) > 0 ? `${cantidad(p.stock_defectuoso)} ${textoUnidad(p.unidad_base)}` : '—' },
-        { titulo: 'Mínimo', num: true, celda: (p) => cantidad(p.stock_minimo) },
-        { titulo: 'Aviso', celda: (p) => p.bajo_minimo ? crearInsignia(['Bajo el mínimo', 'aviso']) : '' },
-        { titulo: 'Próx. vence', celda: (p) => fecha(p.proximo_vencimiento) },
-        { titulo: 'Valor', num: true, celda: (p) => dinero(p.valor_stock) },
-        { titulo: '', celda: (p) => boton('Ver lotes', 'boton-secundario', () => abrirLotes(p)) }
-    ], filas, { vacio: 'No hay productos con ese filtro.' }));
+    $('tablaProductos').replaceChildren(crearListaTarjetas(filas.map(crearTarjeta),
+        { vacio: 'No hay productos con ese filtro.' }));
+}
+
+function crearTarjeta(p) {
+    const u = textoUnidad(p.unidad_base);
+    const principal = document.createElement('span');
+    const fuerte = document.createElement('span');
+    fuerte.className = 'tp-fuerte';
+    fuerte.textContent = `Stock: ${cantidad(p.stock)} ${u}`;
+    principal.append(fuerte, ` · Vence: ${fecha(p.proximo_vencimiento)}`);
+
+    const defectuoso = Number(p.stock_defectuoso) > 0 ? `Defectuoso: ${cantidad(p.stock_defectuoso)} ${u}` : '';
+    return crearTarjetaProducto({
+        codigo: p.codigo,
+        nombre: p.producto,
+        lineas: [p.codigo, principal, defectuoso],
+        insignias: p.bajo_minimo ? [crearInsignia([`Bajo el mínimo (${cantidad(p.stock_minimo)})`, 'aviso'])] : [],
+        acciones: [boton('Ver detalles', 'boton-secundario', () => abrirLotes(p))]
+    });
 }
 
 // ------------------------------------------------------------------ lotes
@@ -169,8 +179,8 @@ async function aplicarAccion() {
 
     const id = estado.lote.id;
     const obs = $('txtObs').value.trim() || null;
-    const boton = $('btnAplicar');
-    boton.disabled = true;
+    const botonAplicar = $('btnAplicar');
+    botonAplicar.disabled = true;
     try {
         if (estado.accion === 'salida') await api.registrarSalida(id, num($('inpCantidad').value), $('selMotivo').value, obs);
         if (estado.accion === 'ajuste') await api.ajustarStock(id, num($('inpCantidad').value), obs);
@@ -181,7 +191,7 @@ async function aplicarAccion() {
     } catch (error) {
         mostrarErrorAccion(traducirError(error));
     } finally {
-        boton.disabled = false;
+        botonAplicar.disabled = false;
     }
 }
 
@@ -202,6 +212,7 @@ async function iniciar() {
         dibujarMenu($('menu'), perfil);
 
         $('formFiltros').addEventListener('submit', (e) => { e.preventDefault(); dibujarProductos(); });
+        $('fTexto').addEventListener('input', dibujarProductos);
         $('fVista').addEventListener('change', dibujarProductos);
         $('chkAgotados').addEventListener('change', dibujarLotes);
         $('btnAplicar').addEventListener('click', aplicarAccion);

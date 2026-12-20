@@ -101,5 +101,20 @@
 .campo-ayuda input[type="checkbox"], .campo-casilla input { width: auto; }
 
 
+/* ---- Tarjetas de producto (Productos y Stock) ---- */
+.lista-tarjetas { display: flex; flex-direction: column; gap: var(--espacio-3); }
+.tarjeta-producto { background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); padding: var(--espacio-3); }
+.tp-cuerpo { display: flex; gap: var(--espacio-3); align-items: flex-start; }
+.tp-cuerpo .imagen-producto { width: 72px; height: 72px; flex-shrink: 0; }
+.tp-texto { flex: 1; min-width: 0; }
+.tp-nombre { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.tp-detalle { font-size: 0.9rem; color: var(--color-texto-suave); overflow-wrap: anywhere; }
+.tp-fuerte { font-weight: 700; color: var(--color-texto); }
+.tp-insignias { margin-top: var(--espacio-1); display: flex; flex-wrap: wrap; gap: var(--espacio-1); }
+.tp-acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: var(--espacio-3); }
+.tp-acciones .boton { min-height: 44px; }
+.foto-fila { display: flex; align-items: center; gap: var(--espacio-4); margin-bottom: var(--espacio-4); }
+.foto-fila .imagen-producto, .foto-fila .foto-local { width: 96px; height: 96px; border-radius: var(--radio); object-fit: cover; background: var(--color-fondo); }
+
 
 
