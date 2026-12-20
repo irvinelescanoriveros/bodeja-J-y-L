@@ -10,25 +10,25 @@ import { reducirImagen } from '../../comun/js/fotos.js';
 import { crearImagenProducto, codigoValidoParaFoto, IMAGEN_REFERENCIAL } from '../../comun/js/imagenes.js';
 import * as api from './api-inicial.js';
 import { leerNumero, margen, validarCarga, validarCorreccion } from './calculos-inicial.js';
-
+ 
 const $ = (id) => document.getElementById(id);
 const textoUnidad = (u) => (u === 'kilo' ? 'kg' : 'unid.');
-
+ 
 const estado = {
-    codigoBuscado: '',
-    producto: null,
-    foto: null,
-    recordar: {},
+    codigoBuscado: '',       // el codigo con el que se hizo la ultima busqueda
+    producto: null,          // el producto que ya existia (o null si es nuevo)
+    foto: null,              // { normal, mini, url } esperando subirse
+    recordar: {},            // lo que se conserva entre un producto y el siguiente
     ocupado: false
 };
-
+ 
 function el(etiqueta, clase, texto) {
     const n = document.createElement(etiqueta);
     if (clase) n.className = clase;
     if (texto !== undefined) n.textContent = texto;
     return n;
 }
-
+ 
 function llenarSelect(select, filas, valorTexto, textoVacio) {
     const previo = select.value;
     select.replaceChildren();
@@ -36,12 +36,12 @@ function llenarSelect(select, filas, valorTexto, textoVacio) {
     for (const f of filas) select.append(new Option(valorTexto(f), String(f.id)));
     if ([...select.options].some((o) => o.value === previo)) select.value = previo;
 }
-
+ 
 function mostrarErrorEnPantalla(texto) {
     $('errorGuardar').textContent = texto;
     $('errorGuardar').hidden = !texto;
 }
-
+ 
 // ------------------------------------------------------------------ catalogos
 async function cargarCategorias() {
     llenarSelect($('selCategoria'), await api.listarCategorias(), (c) => c.nombre, 'Elige…');
@@ -52,7 +52,7 @@ async function cargarMarcas() {
 async function cargarProveedores() {
     llenarSelect($('selProveedor'), await api.listarProveedores(), (p) => p.empresa, 'Ninguno');
 }
-
+ 
 // "+ Nueva": muestra una casilla para escribir el nombre y crearlo al instante
 function configurarCreador({ boton, fila, entrada, crear, crearApi, recargar, select, etiqueta }) {
     $(boton).addEventListener('click', () => {
@@ -77,13 +77,13 @@ function configurarCreador({ boton, fila, entrada, crear, crearApi, recargar, se
         }
     });
 }
-
+ 
 // ------------------------------------------------------------------ foto
 function liberarFoto() {
     if (estado.foto && estado.foto.url) URL.revokeObjectURL(estado.foto.url);
     estado.foto = null;
 }
-
+ 
 function dibujarFoto() {
     const zona = $('zonaFoto');
     if (estado.foto) {
@@ -99,7 +99,7 @@ function dibujarFoto() {
         img.src = IMAGEN_REFERENCIAL;
         zona.replaceChildren(img);
     }
-
+ 
     const permitida = codigoValidoParaFoto(estado.codigoBuscado);
     $('btnFoto').disabled = !permitida || estado.ocupado;
     if (!permitida) {
@@ -110,7 +110,7 @@ function dibujarFoto() {
         $('notaFoto').textContent = 'Opcional. Se guarda en dos tamaños (normal y miniatura).';
     }
 }
-
+ 
 async function alElegirFoto() {
     const archivo = $('inpFoto').files[0];
     if (!archivo) return;
@@ -128,7 +128,7 @@ async function alElegirFoto() {
         dibujarFoto();
     }
 }
-
+ 
 // ------------------------------------------------------------------ formulario
 function leerFormulario() {
     const sel = (id) => { const v = $(id).value; return v === '' ? null : Number(v); };
@@ -151,7 +151,7 @@ function leerFormulario() {
         estante: txt('inpEstante')
     };
 }
-
+ 
 function actualizarMargen() {
     const m = margen(leerNumero($('inpPrecio').value), leerNumero($('inpCosto').value));
     const texto = $('textoMargen');
@@ -165,25 +165,25 @@ function actualizarMargen() {
         texto.classList.add(m.nivel === 'bajo' ? 'margen-bajo' : 'margen-ok');
     }
 }
-
+ 
 function ponerAviso(texto, clase) {
     const aviso = $('avisoProducto');
     aviso.textContent = texto;
     aviso.className = `aviso-producto${clase ? ` ${clase}` : ''}`;
     aviso.hidden = !texto;
 }
-
+ 
 function limpiarStock() {
     for (const id of ['inpCantidad', 'inpCosto', 'inpVenc']) $(id).value = '';
     actualizarMargen();
 }
-
+ 
 function mostrarPaneles(visible) {
     $('panelProducto').hidden = !visible;
     $('panelStock').hidden = !visible;
     $('barraGuardar').hidden = !visible;
 }
-
+ 
 function empezarDeNuevo() {
     estado.codigoBuscado = '';
     estado.producto = null;
@@ -194,7 +194,7 @@ function empezarDeNuevo() {
     $('inpCodigo').value = '';
     $('inpCodigo').focus();
 }
-
+ 
 async function buscar() {
     const codigo = $('inpCodigo').value.trim();
     if (!codigo) { mostrarMensaje('Escribe el código del producto.', 'aviso'); $('inpCodigo').focus(); return; }
@@ -206,7 +206,7 @@ async function buscar() {
         estado.codigoBuscado = codigo;
         estado.producto = producto || null;
         limpiarStock();
-
+ 
         if (producto) {
             $('inpNombre').value = producto.nombre;
             $('selCategoria').value = String(producto.categoria_id);
@@ -217,7 +217,7 @@ async function buscar() {
             $('inpMinimo').value = Number(producto.stock_minimo) > 0 ? producto.stock_minimo : '';
             $('inpEstante').value = '';
             $('selProveedor').value = '';
-
+ 
             const stock = await api.stockDeProducto(producto.id);
             const actual = stock ? Number(stock.stock) : 0;
             $('selUnidad').disabled = stock !== null && (Number(stock.lotes_con_stock) > 0 || actual > 0);
@@ -253,28 +253,28 @@ async function buscar() {
         $('btnBuscar').disabled = false;
     }
 }
-
+ 
 async function guardar() {
     if (estado.ocupado) return;
     const datos = leerFormulario();
     const problema = validarCarga(datos, hoyLima());
     mostrarErrorEnPantalla(problema);
     if (problema) return;
-
+ 
     estado.ocupado = true;
     $('btnGuardar').disabled = true;
     $('btnGuardar').textContent = 'Guardando…';
     try {
         const r = await api.cargarProductoInicial(datos);
         const conStock = datos.cantidad !== null && datos.cantidad > 0;
-
+ 
         // lo que se conserva para el siguiente producto
         estado.recordar = {
             categoria_id: $('selCategoria').value, marca_id: $('selMarca').value,
             proveedor_id: $('selProveedor').value, unidad_base: datos.unidad_base,
             conservacion: datos.conservacion, estante: datos.estante || ''
         };
-
+ 
         let fotoPendiente = false;
         if (estado.foto) {
             try {
@@ -285,14 +285,14 @@ async function guardar() {
                 mostrarMensaje(`Se guardó el producto, pero la foto no subió: ${traducirError(error)}`, 'aviso', 9000);
             }
         }
-
+ 
         mostrarMensaje(
             conStock
                 ? `Guardado: ${datos.nombre} · ${formatoCantidad(datos.cantidad)} ${textoUnidad(datos.unidad_base)}`
                 : `Producto guardado (sin stock): ${datos.nombre}`,
             'exito');
         await recargarHoy();
-
+ 
         if (fotoPendiente) {
             // el producto y su stock ya quedaron: se vacia el stock para no cargarlo dos veces
             // y se deja la foto lista para reintentar con el mismo boton
@@ -313,7 +313,7 @@ async function guardar() {
         if (!$('panelProducto').hidden) dibujarFoto();
     }
 }
-
+ 
 // ------------------------------------------------------------------ lo que ya cargaste
 let contadorCampos = 0;
 function campoDe(etiqueta, entrada) {
@@ -339,7 +339,7 @@ function boton(texto, clase, accion) {
     b.addEventListener('click', accion);
     return b;
 }
-
+ 
 // Panel para corregir cantidad, costo, vencimiento y estante de un lote
 function crearPanelCorregir(f, alTerminar) {
     const panel = el('div', 'panel-lote');
@@ -354,7 +354,7 @@ function crearPanelCorregir(f, alTerminar) {
     const error = el('p', 'mensaje-error');
     error.hidden = true;
     error.setAttribute('role', 'alert');
-
+ 
     const guardarCambios = boton('Guardar cambios', '', async () => {
         const datos = {
             cantidad: leerNumero(cantidad.value),
@@ -389,7 +389,7 @@ function crearPanelCorregir(f, alTerminar) {
     panel.hidden = true;
     return panel;
 }
-
+ 
 // Panel para anular un lote (queda en 0)
 function crearPanelAnular(f, alTerminar) {
     const panel = el('div', 'panel-lote');
@@ -420,7 +420,7 @@ function crearPanelAnular(f, alTerminar) {
     panel.hidden = true;
     return panel;
 }
-
+ 
 function crearItemLote(f) {
     const item = el('div', 'item-lote');
     const fila = el('div', 'item-hoy');
@@ -435,7 +435,7 @@ function crearItemLote(f) {
             + ` · ${f.lote}`));
     fila.append(texto);
     item.append(fila);
-
+ 
     const acciones = el('div', 'item-acciones');
     acciones.append(boton('Datos del producto', 'boton-secundario', () => {
         $('inpCodigo').value = f.codigo || '';
@@ -443,7 +443,7 @@ function crearItemLote(f) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }));
     item.append(acciones);
-
+ 
     if (f.editable) {
         const corregir = crearPanelCorregir(f, recargarHoy);
         const anular = crearPanelAnular(f, recargarHoy);
@@ -456,7 +456,7 @@ function crearItemLote(f) {
     }
     return item;
 }
-
+ 
 async function recargarHoy() {
     const dias = Number($('selDias').value) || 1;
     const filas = await api.lotesCargados(sumarDias(hoyLima(), -(dias - 1)));
@@ -469,38 +469,23 @@ async function recargarHoy() {
         el('p', 'campo-ayuda', `${filas.length} lote(s). Toca "Corregir lote" o "Anular lote" si te equivocaste.`),
         ...filas.map(crearItemLote));
 }
-
-// ------------------------------------------------------------------ menu plegable en el celular
-function plegarMenuEnCelular() {
-    const menu = document.querySelector('.menu');
-    if (!menu) return;
-    const boton = el('button', 'boton boton-secundario menu-alternar', 'Menú');
-    boton.type = 'button';
-    boton.setAttribute('aria-expanded', 'false');
-    boton.addEventListener('click', () => {
-        const abierto = menu.classList.toggle('menu-abierto');
-        boton.setAttribute('aria-expanded', String(abierto));
-    });
-    menu.querySelector('.menu-marca').after(boton);
-}
-
+ 
 // ------------------------------------------------------------------ inicio
 async function iniciar() {
     try {
         const perfil = await exigirSesion('inventario');
         if (!perfil) return;
         dibujarMenu($('menu'), perfil);
-        plegarMenuEnCelular();
-
+ 
         await Promise.all([cargarCategorias(), cargarMarcas(), cargarProveedores()]);
-
+ 
         configurarCreador({ boton: 'btnNuevaMarca', fila: 'filaNuevaMarca', entrada: 'inpNuevaMarca',
             crear: 'btnCrearMarca', crearApi: api.crearMarca, recargar: cargarMarcas, select: 'selMarca', etiqueta: 'de la marca' });
         configurarCreador({ boton: 'btnNuevaCategoria', fila: 'filaNuevaCategoria', entrada: 'inpNuevaCategoria',
             crear: 'btnCrearCategoria', crearApi: api.crearCategoria, recargar: cargarCategorias, select: 'selCategoria', etiqueta: 'de la categoría' });
         configurarCreador({ boton: 'btnNuevoProveedor', fila: 'filaNuevoProveedor', entrada: 'inpNuevoProveedor',
             crear: 'btnCrearProveedor', crearApi: api.crearProveedor, recargar: cargarProveedores, select: 'selProveedor', etiqueta: 'del proveedor' });
-
+ 
         $('btnBuscar').addEventListener('click', buscar);
         $('inpCodigo').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscar(); } });
         // si cambian el codigo despues de buscar, lo mostrado ya no corresponde
@@ -518,7 +503,7 @@ async function iniciar() {
         $('inpPrecio').addEventListener('input', actualizarMargen);
         $('inpCosto').addEventListener('input', actualizarMargen);
         $('btnGuardar').addEventListener('click', guardar);
-
+ 
         $('selDias').addEventListener('change', () => recargarHoy().catch(mostrarError));
         await recargarHoy();
         $('inpCodigo').focus();
@@ -526,5 +511,5 @@ async function iniciar() {
         mostrarError(error);
     }
 }
-
+ 
 iniciar();
