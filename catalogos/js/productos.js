@@ -1,3 +1,4 @@
+
 // catalogos/js/productos.js
 // Lista de productos con formulario completo y sus presentaciones.
 import { mostrarMensaje, mostrarError, traducirError } from '../../comun/js/mensajes.js';
@@ -6,7 +7,7 @@ import { crearTabla } from '../../comun/js/tablas.js';
 import { crearInsignia } from '../../comun/js/estados.js';
 import { crearFormulario } from '../../comun/js/formularios.js';
 import { crearTarjetaProducto, crearListaTarjetas } from '../../comun/js/tarjetas.js';
-import { crearImagenProducto, codigoValidoParaFoto, marcarFotoNueva } from '../../comun/js/imagenes.js';
+import { crearImagenProducto, codigoValidoParaFoto, marcarFotoNueva, IMAGEN_REFERENCIAL } from '../../comun/js/imagenes.js';
 import { reducirImagen } from '../../comun/js/fotos.js';
 import * as api from './api.js';
 
@@ -23,7 +24,7 @@ function el(etiqueta, clase, texto) {
 const opciones = (obj) => Object.entries(obj);
 
 export function iniciarProductos(raiz) {
-    const estado = { productos: [], categorias: [], marcas: [], editando: null };
+    const estado = { productos: [], categorias: [], marcas: [], editando: null, fotoPendiente: null };
 
     // ---- barra y filtros
     const barra = el('div', 'acciones');
@@ -127,21 +128,33 @@ export function iniciarProductos(raiz) {
     }
 
     // ---- foto del producto
+    function liberarFotoPendiente() {
+        if (estado.fotoPendiente && estado.fotoPendiente.url) URL.revokeObjectURL(estado.fotoPendiente.url);
+        estado.fotoPendiente = null;
+    }
+
     async function alElegirFoto() {
         const producto = estado.editando;
         const archivo = inpFoto.files[0];
-        if (!producto || !archivo) return;
+        if (!archivo) return;
         const boton = zonaFoto.querySelector('button');
         const nota = zonaFoto.querySelector('.campo-ayuda');
         if (boton) boton.disabled = true;
-        if (nota) nota.textContent = 'Preparando y subiendo la foto…';
+        if (nota) nota.textContent = producto ? 'Preparando y subiendo la foto…' : 'Preparando la foto…';
         try {
             const normal = await reducirImagen(archivo, { ladoMaximo: 800, bytesMaximos: 150 * 1024 });
             const mini = await reducirImagen(archivo, { ladoMaximo: 320, bytesMaximos: 40 * 1024 });
-            await api.subirFotoProducto(producto.codigo, normal, mini);
-            marcarFotoNueva(producto.codigo);
-            mostrarMensaje('Foto guardada.', 'exito');
-            dibujar();
+            if (producto) {
+                // producto ya guardado: la foto se sube de inmediato
+                await api.subirFotoProducto(producto.codigo, normal, mini);
+                marcarFotoNueva(producto.codigo);
+                mostrarMensaje('Foto guardada.', 'exito');
+                dibujar();
+            } else {
+                // producto nuevo: la foto queda lista y se sube al guardar (asi se puede tomar antes de escribir el codigo)
+                liberarFotoPendiente();
+                estado.fotoPendiente = { normal, mini, url: URL.createObjectURL(normal) };
+            }
         } catch (e) {
             mostrarError(e);
         } finally {
@@ -153,18 +166,31 @@ export function iniciarProductos(raiz) {
     function dibujarFoto() {
         zonaFoto.replaceChildren(inpFoto);
         const producto = estado.editando;
+        const fila = el('div', 'foto-fila');
+        const lado = el('div');
+        const btn = el('button', 'boton boton-secundario', 'Tomar foto');
+        btn.type = 'button';
+        btn.addEventListener('click', () => inpFoto.click());
+
         if (!producto) {
-            zonaFoto.appendChild(el('p', 'campo-ayuda', 'Guarda el producto para poder agregarle la foto.'));
+            // producto nuevo: se puede tomar la foto antes de escribir el codigo
+            const img = el('img', estado.fotoPendiente ? 'foto-local' : 'imagen-producto');
+            img.alt = estado.fotoPendiente ? 'Foto nueva' : 'Sin foto';
+            img.src = estado.fotoPendiente ? estado.fotoPendiente.url : IMAGEN_REFERENCIAL;
+            fila.appendChild(img);
+            if (estado.fotoPendiente) btn.textContent = 'Cambiar foto';
+            lado.append(btn, el('p', 'campo-ayuda', estado.fotoPendiente
+                ? 'Foto lista: se sube al tocar Guardar producto, con el código que escribas.'
+                : 'Opcional. Puedes tomarla ahora y escribir el código después.'));
+            fila.appendChild(lado);
+            zonaFoto.appendChild(fila);
             return;
         }
-        const fila = el('div', 'foto-fila');
+
         fila.appendChild(crearImagenProducto(producto.codigo, 'Foto del producto'));
-        const lado = el('div');
         const permitida = codigoValidoParaFoto(producto.codigo);
-        const btn = el('button', 'boton boton-secundario', 'Tomar o cambiar foto');
-        btn.type = 'button';
+        btn.textContent = 'Tomar o cambiar foto';
         btn.disabled = !permitida;
-        btn.addEventListener('click', () => inpFoto.click());
         lado.append(btn, el('p', 'campo-ayuda', permitida
             ? 'Se guarda en dos tamaños (normal y miniatura). Si cambias el código del producto, la foto queda con el código anterior.'
             : 'Este código tiene símbolos que no se pueden usar en el nombre de una foto (solo letras, números, - _ .).'));
@@ -229,6 +255,7 @@ export function iniciarProductos(raiz) {
 
     // ---- abrir / cerrar / guardar
     function abrir(producto) {
+        liberarFotoPendiente();
         estado.editando = producto;
         titulo.textContent = producto ? `Editar producto: ${producto.nombre}` : 'Nuevo producto';
         construirFormulario();
@@ -242,6 +269,7 @@ export function iniciarProductos(raiz) {
     }
 
     function cerrar() {
+        liberarFotoPendiente();
         estado.editando = null;
         tarjeta.hidden = true;
     }
@@ -268,6 +296,10 @@ export function iniciarProductos(raiz) {
         try {
             const v = formulario.leer();
             if (!v.categoria_id) throw new Error('Elige una categoría.');
+            const foto = !estado.editando ? estado.fotoPendiente : null;
+            if (foto && !codigoValidoParaFoto(v.codigo)) {
+                throw new Error('El código tiene símbolos que no se pueden usar en el nombre de la foto (solo letras, números, - _ .). Corrígelo o abre de nuevo "Nuevo producto" para quitar la foto.');
+            }
             const datos = {
                 id: estado.editando ? estado.editando.id : null,
                 ...v,
@@ -278,6 +310,15 @@ export function iniciarProductos(raiz) {
             };
             const id = await api.guardarProducto(datos);
             mostrarMensaje('Producto guardado.', 'exito');
+            if (foto) {
+                try {
+                    await api.subirFotoProducto(v.codigo, foto.normal, foto.mini);
+                    marcarFotoNueva(v.codigo);
+                    mostrarMensaje('Foto guardada.', 'exito');
+                } catch (errorFoto) {
+                    mostrarError(new Error(`El producto se guardó, pero la foto no se pudo subir: ${traducirError(errorFoto)} Vuelve a intentarlo con "Tomar o cambiar foto".`));
+                }
+            }
             await recargar();
             // si era nuevo, lo dejamos abierto para agregar presentaciones
             abrir(estado.productos.find((p) => p.id === id) || null);
