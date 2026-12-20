@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Kardex</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/inventario.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Kardex</h1>
+            <p class="campo-ayuda">Historial de todos los movimientos del inventario. No se puede editar ni borrar.</p>
+
+            <section class="tarjeta">
+                <form id="formFiltros" class="filtros" novalidate>
+                    <div class="campo"><label for="fProducto">Producto</label><select id="fProducto"><option value="">Todos</option></select></div>
+                    <div class="campo"><label for="fMotivo">Motivo</label>
+                        <select id="fMotivo">
+                            <option value="">Todos</option>
+                            <option value="compra">Compra</option>
+                            <option value="venta">Venta</option>
+                            <option value="consumo_interno">Consumo interno</option>
+                            <option value="uso_personal">Uso personal</option>
+                            <option value="merma">Merma</option>
+                            <option value="ajuste">Ajuste de stock</option>
+                            <option value="produccion">Producción</option>
+                            <option value="devolucion_proveedor">Devolución a proveedor</option>
+                            <option value="anulacion">Anulación</option>
+                        </select></div>
+                    <div class="campo"><label for="fDesde">Desde</label><input id="fDesde" type="date"></div>
+                    <div class="campo"><label for="fHasta">Hasta</label><input id="fHasta" type="date"></div>
+                    <button class="boton" type="submit">Buscar</button>
+                </form>
+            </section>
+
+            <section class="tarjeta">
+                <p id="resumen" class="campo-ayuda"></p>
+                <div id="tablaKardex"></div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/kardex.js"></script>
+</body>
+</html>

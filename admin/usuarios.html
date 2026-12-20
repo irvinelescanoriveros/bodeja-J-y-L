@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Usuarios</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Usuarios</h1>
+            <section class="tarjeta">
+                <p>Las cuentas se crean en Supabase → Authentication → Users (correo y contraseña). Aquí les das un nombre y un rol; sin rol, la cuenta no puede entrar al sistema.</p>
+                <p class="campo-ayuda">Administrador y Almacén ven casi todo. Vendedor solo inicio y ventas. No puedes quitarte a ti mismo el rol de administrador.</p>
+            </section>
+            <section class="tarjeta"><div id="tablaUsuarios"></div></section>
+            <section id="tarjetaForm" class="tarjeta" hidden>
+                <h2 id="tituloForm"></h2>
+                <div id="contForm"></div>
+                <p id="errorForm" class="mensaje-error" role="alert" hidden></p>
+                <div class="acciones">
+                    <button id="btnGuardar" type="button" class="boton">Guardar</button>
+                    <button id="btnCancelar" type="button" class="boton boton-secundario">Cancelar</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/usuarios.js"></script>
+</body>
+</html>

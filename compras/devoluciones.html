@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Devoluciones</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Devoluciones a proveedores</h1>
+
+            <section class="tarjeta">
+                <div class="acciones"><button id="btnNueva" type="button" class="boton">Nueva devolución</button></div>
+                <form id="formFiltros" class="filtros" novalidate>
+                    <div class="campo"><label for="fProveedor">Proveedor</label><select id="fProveedor"><option value="">Todos</option></select></div>
+                    <div class="campo"><label for="fResolucion">Resolución</label>
+                        <select id="fResolucion">
+                            <option value="">Todas</option>
+                            <option value="pendiente">Pendiente</option>
+                            <option value="repuesto">Repuesto</option>
+                            <option value="descontado">Descontado</option>
+                        </select></div>
+                    <button class="boton" type="submit">Buscar</button>
+                </form>
+            </section>
+
+            <section id="panelNueva" class="tarjeta" hidden>
+                <h2>Nueva devolución</h2>
+                <div class="fila-campos">
+                    <div class="campo"><label for="fCompra">Compra</label><select id="fCompra"><option value="">Elige una compra</option></select></div>
+                    <div class="campo"><label for="fMotivo">Motivo</label>
+                        <select id="fMotivo">
+                            <option value="defectuoso">Defectuoso</option>
+                            <option value="faltante">Faltante</option>
+                            <option value="vencido">Vencido</option>
+                        </select></div>
+                    <div class="campo"><label for="fResolucionNueva">Resolución</label>
+                        <select id="fResolucionNueva">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="repuesto">Repuesto</option>
+                            <option value="descontado">Descontado</option>
+                        </select></div>
+                    <div class="campo"><label for="fObs">Observación (opcional)</label><input id="fObs" type="text" maxlength="300" autocomplete="off"></div>
+                </div>
+                <p id="ayudaMotivo" class="campo-ayuda"></p>
+                <div id="tablaLineas"></div>
+                <p id="errorForm" class="mensaje-error" role="alert" hidden></p>
+                <div class="acciones">
+                    <button id="btnGuardar" type="button" class="boton">Registrar devolución</button>
+                    <button id="btnCancelar" type="button" class="boton boton-secundario">Cancelar</button>
+                </div>
+            </section>
+
+            <section class="tarjeta">
+                <p id="resumen" class="campo-ayuda"></p>
+                <div id="tablaDevoluciones"></div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/devoluciones.js"></script>
+</body>
+</html>
+

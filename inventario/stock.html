@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Stock</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/inventario.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Stock</h1>
+
+            <section class="tarjeta">
+                <form id="formFiltros" class="filtros" novalidate>
+                    <div class="campo"><label for="fTexto">Producto o código</label><input id="fTexto" type="text" maxlength="60" autocomplete="off"></div>
+                    <div class="campo"><label for="fVista">Mostrar</label>
+                        <select id="fVista">
+                            <option value="todos">Todos los productos</option>
+                            <option value="con_stock">Solo con stock</option>
+                            <option value="bajo_minimo">Solo bajo el mínimo</option>
+                        </select></div>
+                    <button class="boton" type="submit">Filtrar</button>
+                </form>
+            </section>
+
+            <section class="tarjeta">
+                <p id="resumen" class="campo-ayuda"></p>
+                <div id="tablaProductos"></div>
+            </section>
+
+            <section id="panelLotes" class="tarjeta" hidden>
+                <h2 id="tituloLotes"></h2>
+                <label class="campo-ayuda"><input id="chkAgotados" type="checkbox"> Mostrar también lotes agotados</label>
+                <div id="tablaLotes"></div>
+
+                <div id="panelAccion" class="accion-lote" hidden>
+                    <h3 id="tituloAccion"></h3>
+                    <div class="fila-campos">
+                        <div class="campo" id="campoMotivo">
+                            <label for="selMotivo">Motivo</label>
+                            <select id="selMotivo">
+                                <option value="consumo_interno">Consumo interno</option>
+                                <option value="uso_personal">Uso personal</option>
+                                <option value="merma">Merma</option>
+                            </select>
+                        </div>
+                        <div class="campo" id="campoCantidad">
+                            <label for="inpCantidad" id="lblCantidad">Cantidad</label>
+                            <input id="inpCantidad" type="number" min="0" step="any">
+                        </div>
+                        <div class="campo" id="campoEstante">
+                            <label for="inpEstante">Estante</label>
+                            <input id="inpEstante" type="text" maxlength="30">
+                        </div>
+                    </div>
+                    <div class="campo" id="campoObs">
+                        <label for="txtObs" id="lblObs">Observación</label>
+                        <textarea id="txtObs" rows="2" maxlength="300"></textarea>
+                    </div>
+                    <p id="errorAccion" class="mensaje-error" role="alert" hidden></p>
+                    <div class="acciones">
+                        <button id="btnAplicar" class="boton" type="button">Aplicar</button>
+                        <button id="btnCancelar" class="boton boton-secundario" type="button">Cancelar</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/stock.js"></script>
+</body>
+</html>

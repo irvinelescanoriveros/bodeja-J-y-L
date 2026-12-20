@@ -1,0 +1,7 @@
+
+# Todo lo que NO debe subirse a GitHub (el repo es publico)
+privado/
+*.sql
+*.env
+.env*
+respaldos/

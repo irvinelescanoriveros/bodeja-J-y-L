@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Historial de compras</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Historial de compras</h1>
+
+            <section class="tarjeta">
+                <form id="formFiltros" class="filtros" novalidate>
+                    <div class="campo">
+                        <label for="fDesde">Desde</label>
+                        <input id="fDesde" type="date">
+                    </div>
+                    <div class="campo">
+                        <label for="fHasta">Hasta</label>
+                        <input id="fHasta" type="date">
+                    </div>
+                    <div class="campo">
+                        <label for="fProveedor">Proveedor</label>
+                        <select id="fProveedor">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="fEstado">Estado</label>
+                        <select id="fEstado">
+                            <option value="">Todos</option>
+                            <option value="registrada">Registrada</option>
+                            <option value="parcial">Recibida parcial</option>
+                            <option value="recibida">Recibida</option>
+                            <option value="anulada">Anulada</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="fPago">Pago</label>
+                        <select id="fPago">
+                            <option value="">Todos</option>
+                            <option value="pendiente">Pendiente de pago</option>
+                            <option value="parcial">Pago parcial</option>
+                            <option value="pagado">Pagado</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="fTexto">N.º de comprobante</label>
+                        <input id="fTexto" type="text" maxlength="30" autocomplete="off">
+                    </div>
+                    <button class="boton" type="submit">Buscar</button>
+                </form>
+            </section>
+
+            <section class="tarjeta">
+                <p id="resumen" class="campo-ayuda"></p>
+                <div id="tablaCompras"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="mensajes"></div>
+    <script type="module" src="js/historial.js"></script>
+</body>
+</html>

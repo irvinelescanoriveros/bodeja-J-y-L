@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Catálogos</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/catalogos.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Catálogos</h1>
+            <div class="pestanas" role="tablist">
+                <button type="button" role="tab" id="pestana-productos" class="pestana">Productos</button>
+                <button type="button" role="tab" id="pestana-categorias" class="pestana">Categorías</button>
+                <button type="button" role="tab" id="pestana-marcas" class="pestana">Marcas</button>
+                <button type="button" role="tab" id="pestana-proveedores" class="pestana">Proveedores</button>
+            </div>
+            <section id="panel-productos" role="tabpanel"></section>
+            <section id="panel-categorias" role="tabpanel" hidden></section>
+            <section id="panel-marcas" role="tabpanel" hidden></section>
+            <section id="panel-proveedores" role="tabpanel" hidden></section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/index.js"></script>
+</body>
+</html>

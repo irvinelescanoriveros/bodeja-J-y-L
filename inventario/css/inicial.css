@@ -1,0 +1,52 @@
+/* inventario/css/inicial.css - Inventario inicial, pensado para el celular */
+.inicial { max-width: 720px; margin: 0 auto; }
+
+/* casillas grandes y con letra de 16 px (asi el celular no hace zoom al tocarlas) */
+.inicial .campo input, .inicial .campo select { min-height: 48px; font-size: 1rem; }
+.inicial .boton { min-height: 48px; }
+.boton-grande { font-size: 1.1rem; min-height: 56px; }
+
+.fila-buscar, .fila-select, .creador { display: flex; gap: var(--espacio-2); }
+.fila-buscar input, .fila-select select, .creador input { flex: 1; min-width: 0; }
+.creador { margin-top: var(--espacio-2); }
+
+.dos-columnas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espacio-3); }
+@media (max-width: 420px) { .dos-columnas { grid-template-columns: 1fr; } }
+
+.aviso-producto { margin: 0; padding: var(--espacio-3); border-radius: var(--radio); font-weight: 600; background: var(--color-info-fondo); color: var(--color-info); }
+.aviso-producto.existente { background: var(--color-exito-fondo); color: var(--color-exito); }
+.aviso-producto.inactivo { background: var(--color-aviso-fondo); color: var(--color-aviso); }
+
+.foto-fila { display: flex; align-items: center; gap: var(--espacio-4); margin-bottom: var(--espacio-4); }
+.foto-fila .imagen-producto, .foto-fila .foto-local { width: 96px; height: 96px; border-radius: var(--radio); object-fit: cover; background: var(--color-fondo); }
+
+.texto-margen { min-height: 1.4em; margin: 0 0 var(--espacio-3); font-weight: 600; color: var(--color-texto-suave); }
+.texto-margen.margen-ok { color: var(--color-exito); }
+.texto-margen.margen-bajo { color: var(--color-aviso); }
+.texto-margen.margen-perdida { color: var(--color-error); }
+
+/* el boton de guardar queda siempre a la mano al bajar la pagina */
+.barra-guardar { position: sticky; bottom: 0; z-index: 5; padding: var(--espacio-3) 0; margin-bottom: var(--espacio-4); background: linear-gradient(to top, var(--color-fondo) 70%, transparent); }
+
+/* lista de lo cargado hoy */
+.item-lote { padding: var(--espacio-2) 0; border-bottom: 1px solid var(--color-borde); }
+.item-lote:last-child { border-bottom: 0; }
+.item-hoy { display: flex; align-items: center; gap: var(--espacio-3); }
+.item-hoy .imagen-producto { width: 48px; height: 48px; flex-shrink: 0; }
+.item-acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: var(--espacio-2); }
+.item-acciones .boton { min-height: 40px; padding: var(--espacio-1) var(--espacio-3); font-size: 0.9rem; }
+.panel-lote { margin-top: var(--espacio-3); padding: var(--espacio-3); border: 1px solid var(--color-borde); border-radius: var(--radio); background: var(--color-fondo); }
+.panel-lote .campo { margin-bottom: var(--espacio-3); }
+.panel-lote .mensaje-error { margin-bottom: var(--espacio-3); }
+.lote-bloqueado { font-size: 0.85rem; color: var(--color-texto-suave); }
+.item-hoy-texto { flex: 1; min-width: 0; }
+.item-hoy-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.item-hoy-detalle { font-size: 0.85rem; color: var(--color-texto-suave); }
+
+/* en el celular el menu se pliega para no ocupar la pantalla */
+.menu-alternar { display: none; }
+@media (max-width: 800px) {
+    .menu-alternar { display: inline-block; align-self: flex-start; min-height: 40px; }
+    .menu:not(.menu-abierto) nav, .menu:not(.menu-abierto) .menu-usuario { display: none; }
+    .menu { gap: var(--espacio-2); }
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Recepción de mercadería</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/inventario.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Recepción de mercadería</h1>
+
+            <section class="tarjeta">
+                <div class="campo">
+                    <label for="selCompra">Compra a recibir</label>
+                    <select id="selCompra"></select>
+                    <span class="campo-ayuda">Aquí se confirma lo que llegó. Recién entonces entra al inventario.</span>
+                </div>
+            </section>
+
+            <p id="sinPendientes" class="tarjeta vacio" hidden>No hay compras pendientes de recibir.</p>
+
+            <section id="panelRecepcion" class="tarjeta recepcion-lineas" hidden>
+                <h2 id="tituloCompra"></h2>
+                <div class="acciones">
+                    <button id="btnTodo" class="boton boton-secundario" type="button">Llegó todo completo</button>
+                </div>
+                <div id="tablaLineas"></div>
+
+                <div class="recepcion-pie">
+                    <div class="campo">
+                        <label for="txtObs">Observación (opcional)</label>
+                        <textarea id="txtObs" rows="2" maxlength="300"></textarea>
+                    </div>
+                    <p id="errorRecepcion" class="mensaje-error" role="alert" hidden></p>
+                    <div class="acciones">
+                        <button id="btnConfirmar" class="boton" type="button">Confirmar recepción</button>
+                        <button id="btnCerrar" class="boton boton-secundario" type="button" hidden>Cerrar con faltantes</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/recepcion.js"></script>
+</body>
+</html>

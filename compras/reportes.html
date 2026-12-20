@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Reportes de compras</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Reportes de compras</h1>
+
+            <section class="tarjeta">
+                <form id="formFiltros" class="filtros" novalidate>
+                    <div class="campo"><label for="fReporte">Reporte</label>
+                        <select id="fReporte">
+                            <option value="proveedores">Compras por proveedor</option>
+                            <option value="productos">Compras por producto</option>
+                            <option value="precios">Historial de precios</option>
+                        </select></div>
+                    <div class="campo"><label for="fDesde">Desde</label><input id="fDesde" type="date"></div>
+                    <div class="campo"><label for="fHasta">Hasta</label><input id="fHasta" type="date"></div>
+                    <div class="campo" id="campoProducto" hidden><label for="fProducto">Producto</label><select id="fProducto"><option value="">Todos</option></select></div>
+                    <button id="btnBuscar" class="boton" type="submit">Ver reporte</button>
+                    <button id="btnExportar" class="boton boton-secundario" type="button" disabled>Descargar CSV (Excel)</button>
+                </form>
+            </section>
+
+            <section class="tarjeta">
+                <p id="resumen" class="campo-ayuda"></p>
+                <div id="tablaReporte"></div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/reportes.js"></script>
+</body>
+</html>

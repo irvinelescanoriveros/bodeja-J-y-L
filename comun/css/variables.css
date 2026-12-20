@@ -1,0 +1,36 @@
+
+/* comun/css/variables.css
+   Colores, espacios y medidas de todo el proyecto.
+   Si quieres cambiar el aspecto general, se cambia SOLO aqui. */
+:root {
+    --color-primario: #1f7a4d;
+    --color-primario-oscuro: #16603c;
+    --color-primario-claro: #e6f4ec;
+
+    --color-texto: #1f2933;
+    --color-texto-suave: #5f6c7b;
+    --color-fondo: #f4f6f8;
+    --color-superficie: #ffffff;
+    --color-borde: #d9dee4;
+
+    --color-error: #b42318;
+    --color-error-fondo: #fdecea;
+    --color-aviso: #b54708;
+    --color-aviso-fondo: #fff4e5;
+    --color-exito: #1f7a4d;
+    --color-exito-fondo: #e6f4ec;
+    --color-info: #175cd3;
+    --color-info-fondo: #eaf1fe;
+
+    --espacio-1: 4px;
+    --espacio-2: 8px;
+    --espacio-3: 12px;
+    --espacio-4: 16px;
+    --espacio-5: 24px;
+    --espacio-6: 32px;
+
+    --radio: 8px;
+    --sombra: 0 1px 3px rgba(16, 24, 40, 0.12);
+    --ancho-menu: 250px;
+    --fuente: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}

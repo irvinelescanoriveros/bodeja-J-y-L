@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Alertas y reposición</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/inventario.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Alertas y reposición</h1>
+
+            <section class="tarjeta">
+                <h2>Vencimientos</h2>
+                <p id="resumenVenc" class="campo-ayuda"></p>
+                <div class="filtros">
+                    <div class="campo">
+                        <label for="fAlerta">Mostrar</label>
+                        <select id="fAlerta">
+                            <option value="todas">Vencidos y por vencer</option>
+                            <option value="vencido">Solo vencidos</option>
+                            <option value="por_vencer">Solo por vencer</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="tablaVenc"></div>
+            </section>
+
+            <section class="tarjeta">
+                <h2>Qué conviene comprar</h2>
+                <p class="campo-ayuda">Es solo una sugerencia: no bloquea nada. Usa el stock mínimo del producto; cuando hay ventas, usa lo que rota en 30 días. Ya descuenta lo que tienes pedido y aún no llegó.</p>
+                <p id="resumenRepo" class="campo-ayuda"></p>
+                <label class="campo-ayuda"><input id="chkTodos" type="checkbox"> Mostrar también los productos que no necesitan compra</label>
+                <div id="tablaRepo"></div>
+                <div class="acciones"><a class="boton" href="../compras/nueva-compra.html">Registrar una compra</a></div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/alertas.js"></script>
+</body>
+</html>

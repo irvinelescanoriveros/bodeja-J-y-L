@@ -1,0 +1,66 @@
+
+/* comun/css/base.css
+   Reglas generales y estructura de pagina (menu a la izquierda + contenido). */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+    margin: 0;
+    font-family: var(--fuente);
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    line-height: 1.45;
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 var(--espacio-4); }
+h2 { font-size: 1.2rem; margin: 0 0 var(--espacio-3); }
+p  { margin: 0 0 var(--espacio-3); }
+a  { color: var(--color-primario); }
+
+[hidden] { display: none !important; }
+
+/* ---- Estructura: menu + contenido ---- */
+.app { display: flex; min-height: 100vh; }
+
+.menu {
+    width: var(--ancho-menu);
+    flex-shrink: 0;
+    background: var(--color-superficie);
+    border-right: 1px solid var(--color-borde);
+    display: flex;
+    flex-direction: column;
+    padding: var(--espacio-4);
+    gap: var(--espacio-4);
+}
+.menu-marca { font-size: 1.2rem; font-weight: 700; color: var(--color-primario); }
+.menu-grupo-titulo {
+    margin: var(--espacio-3) 0 var(--espacio-1);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-texto-suave);
+}
+.menu nav { flex: 1; }
+.menu-enlace, .menu-pendiente {
+    display: block;
+    padding: var(--espacio-2) var(--espacio-3);
+    border-radius: var(--radio);
+    text-decoration: none;
+    color: var(--color-texto);
+}
+.menu-enlace:hover { background: var(--color-fondo); }
+.menu-enlace.activo { background: var(--color-primario-claro); color: var(--color-primario-oscuro); font-weight: 600; }
+.menu-pendiente { color: var(--color-texto-suave); cursor: default; opacity: 0.6; }
+.menu-usuario { border-top: 1px solid var(--color-borde); padding-top: var(--espacio-3); }
+.menu-usuario-nombre { font-weight: 600; }
+.menu-usuario-rol { font-size: 0.85rem; color: var(--color-texto-suave); margin-bottom: var(--espacio-2); }
+
+.contenido { flex: 1; padding: var(--espacio-5); min-width: 0; }
+
+/* En pantallas angostas el menu pasa arriba */
+@media (max-width: 800px) {
+    .app { flex-direction: column; }
+    .menu { width: 100%; border-right: 0; border-bottom: 1px solid var(--color-borde); }
+    .contenido { padding: var(--espacio-4); }
+}

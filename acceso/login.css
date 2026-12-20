@@ -1,0 +1,12 @@
+
+/* acceso/login.css - solo lo propio de la pagina de login */
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--espacio-4);
+}
+.login-caja { width: 100%; max-width: 380px; }
+.login-caja h1 { color: var(--color-primario); text-align: center; margin-bottom: var(--espacio-1); }
+.login-subtitulo { text-align: center; color: var(--color-texto-suave); margin-bottom: var(--espacio-5); }

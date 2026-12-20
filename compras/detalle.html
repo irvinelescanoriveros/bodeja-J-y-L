@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Detalle de compra</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido">
+            <h1>Detalle de compra</h1>
+
+            <p id="noExiste" class="tarjeta vacio" hidden>No se encontró la compra.</p>
+
+            <div id="contenido" hidden>
+                <section class="tarjeta">
+                    <div id="cabecera" class="resumen-lista"></div>
+                    <div id="acciones" class="acciones"></div>
+                </section>
+
+                <section class="tarjeta">
+                    <h2>Productos de la compra</h2>
+                    <div id="tablaLineas"></div>
+                    <div id="importes" class="resumen-lista"></div>
+                </section>
+
+                <section class="tarjeta">
+                    <h2>Recepciones</h2>
+                    <div id="tablaRecepciones"></div>
+                </section>
+
+                <section id="seccionPagos" class="tarjeta">
+                    <h2>Pagos</h2>
+                    <div id="tablaPagos"></div>
+                </section>
+
+                <section id="seccionFotos" class="tarjeta">
+                    <h2>Comprobantes</h2>
+                    <div id="galeria" class="galeria-fotos"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="mensajes"></div>
+    <script type="module" src="js/detalle.js"></script>
+</body>
+</html>

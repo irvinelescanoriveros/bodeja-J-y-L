@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Politica de seguridad: la pagina solo carga codigo propio y la libreria de Supabase.
+         Si algo no carga, abre la consola (F12) y revisa si dice "Content Security Policy";
+         en ese caso avisame y ajustamos esta linea. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Ingresar</title>
+    <link rel="stylesheet" href="comun/css/variables.css">
+    <link rel="stylesheet" href="comun/css/base.css">
+    <link rel="stylesheet" href="comun/css/componentes.css">
+    <link rel="stylesheet" href="acceso/login.css">
+</head>
+<body class="pagina-login">
+    <main class="login-caja tarjeta">
+        <h1>Bodeja J y L</h1>
+        <p class="login-subtitulo">Ingresa con tu cuenta</p>
+
+        <div id="errorLogin" class="mensaje-error" role="alert" hidden></div>
+
+        <form id="formLogin" novalidate>
+            <div class="campo">
+                <label for="correo">Correo</label>
+                <input id="correo" name="correo" type="email" autocomplete="username" maxlength="120" required>
+            </div>
+            <div class="campo">
+                <label for="clave">Contraseña</label>
+                <input id="clave" name="clave" type="password" autocomplete="current-password" maxlength="100" required>
+            </div>
+            <button id="botonIngresar" class="boton boton-completo" type="submit">Ingresar</button>
+        </form>
+    </main>
+
+    <script type="module" src="acceso/login.js"></script>
+</body>
+</html>

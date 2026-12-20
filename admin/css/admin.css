@@ -1,0 +1,11 @@
+/* admin/css/admin.css - estilos propios de Administracion */
+.bitacora-json {
+    margin: var(--espacio-2) 0 0;
+    padding: var(--espacio-2);
+    background: var(--color-fondo, #f5f5f5);
+    border-radius: var(--radio);
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 520px;
+}

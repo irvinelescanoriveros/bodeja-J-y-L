@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Nueva compra</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/compras.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+
+        <main class="contenido">
+            <h1>Nueva compra</h1>
+
+            <div id="pantallaCompra" class="formulario-compra" hidden>
+
+                <!-- 1. Datos del comprobante -->
+                <section class="tarjeta">
+                    <h2>Datos de la compra</h2>
+                    <div class="fila-campos">
+                        <div class="campo">
+                            <label for="selProveedor">Proveedor</label>
+                            <select id="selProveedor"></select>
+                        </div>
+                        <div class="campo">
+                            <label for="inpFecha">Fecha de compra</label>
+                            <input id="inpFecha" type="date">
+                        </div>
+                        <div class="campo">
+                            <label for="selTipo">Comprobante</label>
+                            <select id="selTipo">
+                                <option value="factura">Factura</option>
+                                <option value="boleta">Boleta</option>
+                                <option value="nota_venta">Nota de venta</option>
+                                <option value="sin_comprobante">Sin comprobante</option>
+                            </select>
+                        </div>
+                        <div class="campo" id="campoNro">
+                            <label for="inpNro">Número (ej. F001-123)</label>
+                            <input id="inpNro" type="text" maxlength="30" autocomplete="off">
+                        </div>
+                        <div class="campo" id="campoModo">
+                            <label for="selModo">Los precios del comprobante son</label>
+                            <select id="selModo">
+                                <option value="sin_igv">Sin IGV (se suma después)</option>
+                                <option value="con_igv">Con IGV incluido</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="selCondicion">Pago</label>
+                            <select id="selCondicion">
+                                <option value="contado">Al contado</option>
+                                <option value="credito">A crédito</option>
+                            </select>
+                        </div>
+                        <div class="campo" id="campoPlazo" hidden>
+                            <label for="inpPlazo">Plazo (días)</label>
+                            <input id="inpPlazo" type="number" min="0" step="1">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Productos -->
+                <section class="tarjeta">
+                    <h2>Productos</h2>
+                    <div class="agregar-producto">
+                        <input id="inpProducto" list="listaProductos" placeholder="Escribe el código o el nombre y pulsa Enter" autocomplete="off">
+                        <datalist id="listaProductos"></datalist>
+                        <button id="btnAgregar" class="boton" type="button">Agregar</button>
+                    </div>
+                    <p id="sinLineas" class="campo-ayuda">Todavía no agregaste productos.</p>
+                    <div id="contLineas"></div>
+                </section>
+
+                <!-- 3. Importes -->
+                <section class="tarjeta">
+                    <h2>Importes</h2>
+                    <div class="totales">
+                        <div class="totales-fila"><span>Subtotal</span><strong id="valSubtotal">S/ 0.00</strong></div>
+                        <div class="totales-fila"><label for="inpDescuento" id="lblDescuento">Descuento</label><input id="inpDescuento" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                        <div class="totales-fila" id="filaIsc"><label for="inpIsc">ISC</label><input id="inpIsc" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                        <div class="totales-fila" id="filaIgv"><label for="inpIgv">IGV (18 %)</label><input id="inpIgv" type="number" min="0" step="0.01"></div>
+                        <div class="totales-fila" id="filaPercepcion"><label for="inpPercepcion">Percepción</label><input id="inpPercepcion" type="number" min="0" step="0.01" placeholder="0.00"></div>
+                        <div class="totales-fila total"><label for="inpTotal">Total a pagar</label><input id="inpTotal" type="number" min="0" step="0.01"></div>
+                    </div>
+                    <p id="avisoImportes" class="mensaje-error" hidden></p>
+                    <p id="avisoManual" class="campo-ayuda" hidden>
+                        Cambiaste el IGV o el total a mano para que coincida con el comprobante.
+                        <button id="btnRecalcular" class="boton boton-secundario" type="button">Recalcular</button>
+                    </p>
+                    <div class="campo">
+                        <label for="txtObservacion">Observación (opcional)</label>
+                        <textarea id="txtObservacion" rows="2" maxlength="300"></textarea>
+                    </div>
+                </section>
+
+                <!-- 4. Fotos -->
+                <section class="tarjeta">
+                    <h2>Fotos del comprobante (opcional)</h2>
+                    <p class="campo-ayuda">Hasta 10 fotos. Se reducen de peso antes de subirse.</p>
+                    <input id="inpFotos" type="file" accept="image/*" multiple>
+                    <div id="contFotos" class="fotos-previas"></div>
+                </section>
+
+                <p id="errorForm" class="mensaje-error" role="alert" hidden></p>
+                <button id="btnGuardar" class="boton" type="button">Guardar compra</button>
+            </div>
+
+            <div id="pantallaExito" class="tarjeta compra-guardada" hidden>
+                <h2>Compra registrada</h2>
+                <p id="textoExito"></p>
+                <p class="campo-ayuda">La compra aún no mueve el inventario: el stock sube cuando confirmes la recepción.</p>
+                <button id="btnOtra" class="boton" type="button">Registrar otra compra</button>
+            </div>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+
+    <script type="module" src="js/nueva-compra.js"></script>
+</body>
+</html>

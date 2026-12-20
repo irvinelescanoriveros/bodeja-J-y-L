@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; base-uri 'self'; form-action 'self'">
+    <title>Bodeja J y L - Inventario inicial</title>
+    <link rel="stylesheet" href="../comun/css/variables.css">
+    <link rel="stylesheet" href="../comun/css/base.css">
+    <link rel="stylesheet" href="../comun/css/componentes.css">
+    <link rel="stylesheet" href="css/inventario.css">
+    <link rel="stylesheet" href="css/inicial.css">
+</head>
+<body>
+    <div class="app">
+        <div id="menu"></div>
+        <main class="contenido inicial">
+            <h1>Inventario inicial</h1>
+            <p class="campo-ayuda">Carga lo que ya hay en la tienda, producto por producto. Costos y precios van con IGV.</p>
+
+            <section class="tarjeta">
+                <div class="campo">
+                    <label for="inpCodigo">Código del producto</label>
+                    <div class="fila-buscar">
+                        <input id="inpCodigo" type="text" autocomplete="off" autocapitalize="off" maxlength="30" enterkeyhint="search">
+                        <button id="btnBuscar" class="boton" type="button">Buscar</button>
+                    </div>
+                    <span class="campo-ayuda">Escríbelo o usa un lector de código de barras. Si el producto ya existe, se llenan sus datos.</span>
+                </div>
+                <p id="avisoProducto" class="aviso-producto" hidden></p>
+            </section>
+
+            <section id="panelProducto" class="tarjeta" hidden>
+                <h2>Producto</h2>
+                <div class="foto-fila">
+                    <div id="zonaFoto" class="zona-foto"></div>
+                    <div>
+                        <button id="btnFoto" class="boton boton-secundario" type="button">Tomar foto</button>
+                        <input id="inpFoto" type="file" accept="image/*" capture="environment" hidden>
+                        <p id="notaFoto" class="campo-ayuda"></p>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="inpNombre">Nombre completo</label>
+                    <input id="inpNombre" type="text" maxlength="120" autocomplete="off">
+                </div>
+
+                <div class="campo">
+                    <label for="selMarca">Marca</label>
+                    <div class="fila-select">
+                        <select id="selMarca"></select>
+                        <button id="btnNuevaMarca" class="boton boton-secundario" type="button">+ Nueva</button>
+                    </div>
+                    <div id="filaNuevaMarca" class="creador" hidden>
+                        <input id="inpNuevaMarca" type="text" maxlength="60" placeholder="Nombre de la marca" autocomplete="off">
+                        <button id="btnCrearMarca" class="boton" type="button">Crear</button>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="selCategoria">Categoría</label>
+                    <div class="fila-select">
+                        <select id="selCategoria"></select>
+                        <button id="btnNuevaCategoria" class="boton boton-secundario" type="button">+ Nueva</button>
+                    </div>
+                    <div id="filaNuevaCategoria" class="creador" hidden>
+                        <input id="inpNuevaCategoria" type="text" maxlength="60" placeholder="Nombre de la categoría" autocomplete="off">
+                        <button id="btnCrearCategoria" class="boton" type="button">Crear</button>
+                    </div>
+                </div>
+
+                <div class="dos-columnas">
+                    <div class="campo">
+                        <label for="selUnidad">Se vende por</label>
+                        <select id="selUnidad">
+                            <option value="unidad">Unidad</option>
+                            <option value="kilo">Kilo</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="selConservacion">Conservación</label>
+                        <select id="selConservacion">
+                            <option value="ambiente">Ambiente</option>
+                            <option value="refrigerado">Refrigerado</option>
+                            <option value="congelado">Congelado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="dos-columnas">
+                    <div class="campo">
+                        <label for="inpPrecio">Precio de venta (con IGV)</label>
+                        <input id="inpPrecio" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="inpMinimo">Stock mínimo (opcional)</label>
+                        <input id="inpMinimo" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="selProveedor">Proveedor habitual (opcional)</label>
+                    <div class="fila-select">
+                        <select id="selProveedor"></select>
+                        <button id="btnNuevoProveedor" class="boton boton-secundario" type="button">+ Nuevo</button>
+                    </div>
+                    <div id="filaNuevoProveedor" class="creador" hidden>
+                        <input id="inpNuevoProveedor" type="text" maxlength="120" placeholder="Nombre del proveedor" autocomplete="off">
+                        <button id="btnCrearProveedor" class="boton" type="button">Crear</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="panelStock" class="tarjeta" hidden>
+                <h2>Lo que hay ahora</h2>
+                <p id="stockActual" class="campo-ayuda"></p>
+                <div class="dos-columnas">
+                    <div class="campo">
+                        <label for="inpCantidad">Cantidad</label>
+                        <input id="inpCantidad" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                    <div class="campo">
+                        <label for="inpCosto">Costo por unidad (con IGV)</label>
+                        <input id="inpCosto" type="text" inputmode="decimal" autocomplete="off">
+                    </div>
+                </div>
+                <p id="textoMargen" class="texto-margen"></p>
+                <div class="dos-columnas">
+                    <div class="campo">
+                        <label for="inpVenc">Vencimiento</label>
+                        <input id="inpVenc" type="date">
+                    </div>
+                    <div class="campo">
+                        <label for="inpEstante">Estante (opcional)</label>
+                        <input id="inpEstante" type="text" maxlength="30" autocomplete="off">
+                    </div>
+                </div>
+                <p class="campo-ayuda">Si dejas la cantidad vacía, solo se guarda el producto (y la foto), sin stock.</p>
+            </section>
+
+            <p id="errorGuardar" class="mensaje-error" role="alert" hidden></p>
+            <div id="barraGuardar" class="barra-guardar" hidden>
+                <button id="btnGuardar" class="boton boton-completo boton-grande" type="button">Guardar y siguiente</button>
+            </div>
+
+            <section class="tarjeta">
+                <h2>Lo que ya cargaste</h2>
+                <div class="campo">
+                    <label for="selDias">Mostrar</label>
+                    <select id="selDias">
+                        <option value="1">Hoy</option>
+                        <option value="7">Últimos 7 días</option>
+                        <option value="30">Últimos 30 días</option>
+                    </select>
+                </div>
+                <div id="listaHoy"></div>
+            </section>
+        </main>
+    </div>
+    <div id="mensajes"></div>
+    <script type="module" src="js/inicial.js"></script>
+</body>
+</html>
