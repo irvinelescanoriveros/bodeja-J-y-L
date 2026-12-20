@@ -64,3 +64,13 @@ a  { color: var(--color-primario); }
     .menu { width: 100%; border-right: 0; border-bottom: 1px solid var(--color-borde); }
     .contenido { padding: var(--espacio-4); }
 }
+
+
+/* Menu plegable en el celular: solo se ve la marca y el boton "Menu" */
+.menu .menu-alternar { display: none; }
+@media (max-width: 800px) {
+    .menu .menu-alternar { display: inline-block; align-self: flex-start; min-height: 44px; }
+    .menu:not(.menu-abierto) nav, .menu:not(.menu-abierto) .menu-usuario { display: none; }
+    .menu { gap: var(--espacio-2); padding: var(--espacio-3) var(--espacio-4); }
+}
+
