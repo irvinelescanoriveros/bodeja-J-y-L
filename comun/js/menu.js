@@ -57,6 +57,18 @@ export function dibujarMenu(contenedor, perfil) {
     marca.textContent = 'Bodeja J y L';
     menu.appendChild(marca);
 
+    // En el celular el menu queda cerrado y se abre con este boton.
+const alternar = document.createElement('button');
+alternar.type = 'button';
+alternar.className = 'boton boton-secundario menu-alternar';
+alternar.textContent = '☰ Menú';
+alternar.setAttribute('aria-expanded', 'false');
+alternar.addEventListener('click', () => {
+    const abierto = menu.classList.toggle('menu-abierto');
+    alternar.setAttribute('aria-expanded', String(abierto));
+});
+menu.appendChild(alternar);
+
     const nav = document.createElement('nav');
     nav.appendChild(crearEnlace('Inicio', 'inicio/index.html', true));
 
