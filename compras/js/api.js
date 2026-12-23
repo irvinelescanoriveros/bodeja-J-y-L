@@ -1,3 +1,4 @@
+
 // compras/js/api.js
 // ÚNICO archivo de Compras que habla con Supabase.
 // Las pantallas llaman a estas funciones; si algo cambia en la base de datos,
@@ -24,10 +25,9 @@ export async function listarProveedores() {
 export async function listarProductos() {
     const productos = resultado(await supabase
         .from('producto')
-        .select('*, presentacion_producto(id, nombre, unidades_base, activo)')
+        .select('*, categoria(nombre), marca(nombre), presentacion_producto(id, nombre, unidades_base, activo)')
         .eq('activo', true)
         .order('nombre'));
-
     return productos.map((p) => ({
         ...p,
         presentaciones: (p.presentacion_producto || []).filter((x) => x.activo)
@@ -57,30 +57,22 @@ export async function registrarCompra(datos) {
         p_observacion: datos.observacion,
         p_items: datos.items
     }));
-
     return Number(id);
 }
 
 // Sube el archivo al almacen privado y lo registra en la compra.
 export async function subirFotoComprobante(compraId, blob, nombreArchivo) {
     const ruta = `${compraId}/${nombreArchivo}`;
-
     const { error: errorSubida } = await supabase.storage
         .from(BUCKET_COMPROBANTES)
         .upload(ruta, blob, { contentType: 'image/jpeg', upsert: false });
-
     if (errorSubida) throw errorSubida;
 
-    const { error } = await supabase.rpc('agregar_foto_compra', {
-        p_compra_id: compraId,
-        p_ruta: ruta
-    });
-
+    const { error } = await supabase.rpc('agregar_foto_compra', { p_compra_id: compraId, p_ruta: ruta });
     if (error) {
-        await supabase.storage.from(BUCKET_COMPROBANTES).remove([ruta]);
+        await supabase.storage.from(BUCKET_COMPROBANTES).remove([ruta]);   // no dejar archivos sueltos
         throw error;
     }
-
     return ruta;
 }
 
@@ -128,7 +120,6 @@ export async function listarCompras(f) {
 
     const { data, error, count } = await consulta;
     if (error) throw error;
-
     return { filas: data || [], total: count ?? (data || []).length };
 }
 
@@ -142,22 +133,14 @@ export async function obtenerCompra(id) {
         supabase.from('compra_foto').select('id, ruta').eq('compra_id', id).order('id'),
         supabase.from('perfil_usuario').select('id, nombre')
     ]);
-
-    for (const r of [cab, lineas, recepciones, pagos, fotos, perfiles]) {
-        if (r.error) throw r.error;
-    }
-
+    for (const r of [cab, lineas, recepciones, pagos, fotos, perfiles]) if (r.error) throw r.error;
     if (!cab.data) return null;
 
     const nombres = Object.fromEntries((perfiles.data || []).map((p) => [p.id, p.nombre]));
-
     return {
         compra: cab.data,
         lineas: lineas.data || [],
-        recepciones: (recepciones.data || []).map((r) => ({
-            ...r,
-            usuario: nombres[r.usuario_id] || '—'
-        })),
+        recepciones: (recepciones.data || []).map((r) => ({ ...r, usuario: nombres[r.usuario_id] || '—' })),
         pagos: pagos.data || [],
         fotos: fotos.data || []
     };
@@ -166,26 +149,15 @@ export async function obtenerCompra(id) {
 // Direcciones temporales (10 min) para ver las fotos del bucket privado
 export async function urlsDeFotos(rutas) {
     if (!rutas.length) return [];
-
-    const { data, error } = await supabase.storage
-        .from(BUCKET_COMPROBANTES)
-        .createSignedUrls(rutas, 600);
-
+    const { data, error } = await supabase.storage.from(BUCKET_COMPROBANTES).createSignedUrls(rutas, 600);
     if (error) throw error;
-
     return data.filter((x) => x.signedUrl);
 }
 
 export async function anularCompra(compraId, motivo) {
-    resultado(await supabase.rpc('anular_compra', {
-        p_compra_id: compraId,
-        p_motivo: motivo
-    }));
+    resultado(await supabase.rpc('anular_compra', { p_compra_id: compraId, p_motivo: motivo }));
 }
 
 export async function revertirRecepcion(recepcionId, motivo) {
-    resultado(await supabase.rpc('revertir_recepcion', {
-        p_recepcion_id: recepcionId,
-        p_motivo: motivo
-    }));
+    resultado(await supabase.rpc('revertir_recepcion', { p_recepcion_id: recepcionId, p_motivo: motivo }));
 }

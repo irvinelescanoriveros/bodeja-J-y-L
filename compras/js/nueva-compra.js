@@ -8,7 +8,9 @@ import { mostrarMensaje, mostrarError, traducirError } from '../../comun/js/mens
 import { dinero, cantidad as formatoCantidad, fecha as formatoFecha, hoyLima, porcentaje, redondear2 } from '../../comun/js/formato.js';
 import { crearImagenProducto } from '../../comun/js/imagenes.js';
 import { reducirImagen } from '../../comun/js/fotos.js';
+import { crearBotonVoz } from '../../comun/js/voz.js';
 import * as api from './api.js';
+import { interpretarDictado } from './dictado.js';
 import { calcularCompra, cantidadBase, costoReal, margen, cuadra, vencimientoSugerido, MARGEN_MINIMO_PCT } from './calculos.js';
 
 const MAX_FOTOS = 10;
@@ -25,7 +27,6 @@ const estado = {
     contador: 0
 };
 
-// ------------------------------------------------------------------ utilidades
 function el(etiqueta, clase, texto) {
     const nodo = document.createElement(etiqueta);
     if (clase) nodo.className = clase;
@@ -57,7 +58,6 @@ function entradaNumero(minimo, paso) {
 
 const textoUnidad = (producto) => (producto.unidad_base === 'kilo' ? 'kg' : 'unid.');
 
-// ------------------------------------------------------------------ calculo central
 function calcular() {
     const tipo = $('selTipo').value;
     const modo = tipo === 'factura' ? $('selModo').value : 'sin_igv';
@@ -120,7 +120,6 @@ function actualizarTodo() {
     });
 }
 
-// ------------------------------------------------------------------ visibilidad segun el comprobante
 function actualizarVisibilidad() {
     const tipo = $('selTipo').value;
     const esFactura = tipo === 'factura';
@@ -143,7 +142,6 @@ function plazoDelProveedor() {
     return p ? p.plazo_credito_dias : 0;
 }
 
-// ------------------------------------------------------------------ lineas de producto
 function crearLinea(producto) {
     estado.contador += 1;
     const n = estado.contador;
@@ -151,7 +149,6 @@ function crearLinea(producto) {
 
     const caja = el('div', 'linea');
 
-    // cabecera: foto, nombre, quitar
     const cab = el('div', 'linea-cabecera');
     cab.appendChild(crearImagenProducto(producto.codigo, producto.nombre));
     const nombre = el('div', 'linea-nombre');
@@ -167,7 +164,6 @@ function crearLinea(producto) {
     });
     cab.append(nombre, quitar);
 
-    // campos
     const selPres = document.createElement('select');
     selPres.append(new Option(`Por ${producto.unidad_base}`, ''));
     producto.presentaciones.forEach((p) => selPres.append(new Option(`${p.nombre} (${formatoCantidad(p.unidades_base)} ${textoUnidad(producto)})`, String(p.id))));
@@ -191,7 +187,6 @@ function crearLinea(producto) {
         campo(producto.vida_util_dias ? 'Vencimiento' : 'Vencimiento (obligatorio)', inpVenc, `lin${n}-venc`)
     );
 
-    // resultados
     const calculo = el('div', 'linea-calculo');
     const dato = (titulo) => {
         const caja2 = el('div', 'dato-calculado');
@@ -205,7 +200,6 @@ function crearLinea(producto) {
     linea.valCosto = dato('Costo real por unidad (con IGV)');
     linea.valMargen = dato('Ganancia por unidad');
 
-    // precio de venta
     const pv = el('div', 'linea-precio-venta');
     const inpPV = entradaNumero(0, '0.01');
     inpPV.value = Number(producto.precio_venta).toFixed(2);
@@ -223,7 +217,6 @@ function crearLinea(producto) {
 
     caja.append(cab, datos, calculo, pv, linea.pista, linea.alerta);
 
-    // ---- comportamiento
     const aplicarPresentacion = () => {
         const p = producto.presentaciones.find((x) => String(x.id) === selPres.value);
         inpUpp.value = p ? String(p.unidades_base) : '1';
@@ -246,13 +239,12 @@ function crearLinea(producto) {
     actualizarTodo();
     inpCant.focus();
 
-    // ultima compra de este producto (referencia de precio y de vencimiento)
     api.ultimaCompraProducto(producto.id).then((u) => {
         if (!u) { linea.pista.textContent = 'Primera compra de este producto.'; return; }
         linea.ultima = u;
         linea.pista.textContent = `Última compra: ${formatoFecha(u.fecha_compra)} · ${u.proveedor} · ${dinero(u.costo_unitario_base)} por ${textoUnidad(producto)} · vencía ${formatoFecha(u.fecha_vencimiento)}`;
         revisarVencimiento(linea);
-    }).catch(() => { /* es solo una ayuda: si falla no se muestra nada */ });
+    }).catch(() => {});
 }
 
 function revisarVencimiento(linea) {
@@ -299,7 +291,153 @@ function agregarDesdeBuscador() {
     crearLinea(producto);
 }
 
-// ------------------------------------------------------------------ fotos
+// ------------------------------ dictado de productos
+function numeroDe(texto) {
+    const t = String(texto).trim().replace(',', '.');
+    if (t === '') return null;
+    const n = Number(t);
+    return Number.isFinite(n) ? n : NaN;
+}
+
+function armarDictado() {
+    const caja = el('div', 'dictado');
+    caja.appendChild(el('p', 'campo-ayuda', 'También puedes dictar: producto, cantidad, vencimiento y costo por unidad. Ej.: "rellenitas fresa 12 unidades vence 25 de agosto del 2027 costo 0.45".'));
+
+    const fila = el('div', 'agregar-producto');
+    const inpDictado = document.createElement('input');
+    inpDictado.type = 'text';
+    inpDictado.id = 'inpDictado';
+    inpDictado.placeholder = 'Dicta o escribe la frase';
+    inpDictado.autocomplete = 'off';
+    inpDictado.maxLength = 200;
+    const btnEntender = el('button', 'boton boton-secundario', 'Entender');
+    btnEntender.type = 'button';
+    btnEntender.id = 'btnEntender';
+    const btnVoz = crearBotonVoz(inpDictado, {
+        alTexto: (texto, final) => {
+            inpDictado.value = texto;
+            if (final) entender();
+        }
+    });
+    fila.appendChild(inpDictado);
+    if (btnVoz) fila.appendChild(btnVoz);
+    fila.appendChild(btnEntender);
+    caja.appendChild(fila);
+
+    const revision = el('div', 'dictado-revision');
+    revision.id = 'revisionDictado';
+    revision.hidden = true;
+    caja.appendChild(revision);
+
+    let elegido = null;
+
+    function pintar(r) {
+        revision.replaceChildren();
+        elegido = r.producto;
+        revision.appendChild(el('strong', null, 'Entendí:'));
+
+        const filaProducto = el('div', 'dictado-producto');
+        const dibujarProducto = () => {
+            filaProducto.replaceChildren();
+            if (elegido) {
+                filaProducto.append(el('span', null, 'Producto: '), el('strong', null, elegido.nombre), el('span', 'linea-codigo', ` · ${elegido.codigo}`));
+            } else if (r.opciones.length) {
+                filaProducto.appendChild(el('div', null, '¿Cuál de estos es?'));
+                r.opciones.forEach((p) => {
+                    const b = el('button', 'boton boton-secundario', p.nombre);
+                    b.type = 'button';
+                    b.addEventListener('click', () => { elegido = p; dibujarProducto(); actualizarBoton(); });
+                    filaProducto.appendChild(b);
+                });
+            } else {
+                filaProducto.appendChild(el('span', 'dictado-falta', 'Producto: no lo encontré. Intenta de nuevo con el nombre o el código.'));
+            }
+        };
+        dibujarProducto();
+        revision.appendChild(filaProducto);
+
+        const inpCantidad = document.createElement('input');
+        inpCantidad.type = 'text';
+        inpCantidad.inputMode = 'decimal';
+        inpCantidad.value = r.cantidad === null ? '' : String(r.cantidad);
+        const inpCosto = document.createElement('input');
+        inpCosto.type = 'text';
+        inpCosto.inputMode = 'decimal';
+        inpCosto.value = r.costo === null ? '' : String(r.costo);
+        const inpFechaV = document.createElement('input');
+        inpFechaV.type = 'date';
+        inpFechaV.value = r.vencimiento || '';
+
+        const tipo = $('selTipo').value;
+        const sufijo = tipo === 'factura' ? ($('selModo').value === 'con_igv' ? ' (con IGV)' : ' (sin IGV)') : '';
+        const campos = el('div', 'fila-campos');
+        campos.append(
+            campo('Cantidad (unidades)', inpCantidad, 'dic-cantidad'),
+            campo(`Costo por unidad${sufijo}`, inpCosto, 'dic-costo'),
+            campo('Vencimiento', inpFechaV, 'dic-venc')
+        );
+        revision.appendChild(campos);
+
+        if (r.avisos.length) {
+            const lista = el('ul', 'dictado-avisos');
+            r.avisos.forEach((a) => lista.appendChild(el('li', null, a)));
+            revision.appendChild(lista);
+        }
+
+        const error = el('p', 'mensaje-error');
+        error.hidden = true;
+        const acciones = el('div', 'dictado-acciones');
+        const btnAgregar = el('button', 'boton', 'Agregar a la compra');
+        btnAgregar.type = 'button';
+        const btnDescartar = el('button', 'boton boton-secundario', 'Descartar');
+        btnDescartar.type = 'button';
+        acciones.append(btnAgregar, btnDescartar);
+        revision.append(error, acciones);
+
+        function actualizarBoton() { btnAgregar.disabled = !elegido; }
+        actualizarBoton();
+
+        btnDescartar.addEventListener('click', () => { revision.hidden = true; revision.replaceChildren(); });
+        btnAgregar.addEventListener('click', () => {
+            const cant = numeroDe(inpCantidad.value);
+            const costo = numeroDe(inpCosto.value);
+            let problema = '';
+            if (!elegido) problema = 'Elige el producto.';
+            else if (cant === null || Number.isNaN(cant) || cant <= 0) problema = 'Escribe la cantidad (mayor que 0).';
+            else if (elegido.unidad_base === 'unidad' && !Number.isInteger(cant)) problema = 'Este producto se cuenta por unidades enteras.';
+            else if (Number.isNaN(costo) || (costo !== null && costo < 0)) problema = 'El costo no es válido.';
+            else if (inpFechaV.value && inpFechaV.value < hoyLima()) problema = 'El vencimiento ya pasó.';
+            if (problema) { error.textContent = problema; error.hidden = false; return; }
+
+            crearLinea(elegido);
+            const linea = estado.lineas[estado.lineas.length - 1];
+            linea.selPres.value = '';
+            linea.selPres.dispatchEvent(new Event('change'));
+            linea.inpCant.value = String(cant);
+            if (costo !== null) linea.inpPrecio.value = String(costo);
+            if (inpFechaV.value) { linea.inpVenc.value = inpFechaV.value; linea.vencTocado = true; revisarVencimiento(linea); }
+            actualizarTodo();
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+
+            mostrarMensaje(`Agregado: ${elegido.nombre} · ${cant}${costo === null ? ' · falta el costo' : ''}`, costo === null ? 'aviso' : 'exito');
+            inpDictado.value = '';
+            revision.hidden = true;
+            revision.replaceChildren();
+        });
+        revision.hidden = false;
+    }
+
+    function entender() {
+        const texto = inpDictado.value.trim();
+        if (!texto) { mostrarMensaje('Dicta o escribe primero la frase.', 'aviso'); return; }
+        pintar(interpretarDictado(texto, estado.productos, hoyLima()));
+    }
+
+    btnEntender.addEventListener('click', entender);
+    inpDictado.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); entender(); } });
+    return caja;
+}
+
 function dibujarFotos() {
     const cont = $('contFotos');
     cont.replaceChildren();
@@ -337,7 +475,6 @@ async function agregarFotos(archivos) {
     dibujarFotos();
 }
 
-// ------------------------------------------------------------------ guardar
 function validar() {
     const r = calcular();
     if (!$('selProveedor').value) return 'Elige el proveedor.';
@@ -436,7 +573,6 @@ function mostrarExito(compraId, total, fotosFallidas) {
     window.scrollTo(0, 0);
 }
 
-// ------------------------------------------------------------------ arranque
 function conectarEventos() {
     $('btnAgregar').addEventListener('click', agregarDesdeBuscador);
     $('inpProducto').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); agregarDesdeBuscador(); } });
@@ -503,6 +639,7 @@ async function iniciar() {
         $('inpFecha').value = hoyLima();
         $('inpFecha').max = hoyLima();
 
+        $('btnAgregar').closest('.agregar-producto').after(armarDictado());
         conectarEventos();
         actualizarVisibilidad();
         actualizarTodo();

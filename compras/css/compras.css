@@ -34,3 +34,13 @@
 
 .compra-guardada { text-align: center; }
 .compra-guardada h2 { color: var(--color-exito); }
+
+/* ---- Dictado de productos (Nueva compra) ---- */
+.dictado { margin-bottom: var(--espacio-4); }
+.dictado-revision { border: 1px solid var(--color-primario); border-radius: var(--radio); background: var(--color-primario-claro); padding: var(--espacio-3); margin-top: var(--espacio-2); }
+.dictado-producto { margin: var(--espacio-2) 0; display: flex; flex-wrap: wrap; gap: var(--espacio-2); align-items: center; }
+.dictado-producto > div { width: 100%; font-weight: 600; }
+.dictado-falta { color: var(--color-error, #b3261e); font-weight: 600; }
+.dictado-avisos { margin: var(--espacio-2) 0; padding-left: var(--espacio-4); color: var(--color-texto-suave); font-size: 0.9rem; }
+.dictado-acciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2); margin-top: var(--espacio-2); }
+.dictado-acciones .boton { min-height: 44px; }
