@@ -46,7 +46,14 @@ export function iniciarProductos(raiz) {
     cajaBuscador.appendChild(buscador);
     const btnVoz = crearBotonVoz(buscador);
     if (btnVoz) cajaBuscador.appendChild(btnVoz);
-    barra.append(btnNuevo, cajaBuscador, etiquetaInactivos);
+    barra.append(btnNuevo);
+    const filaFiltros = el('div');
+    filaFiltros.style.marginBottom = 'var(--espacio-3, 12px)';
+    etiquetaInactivos.style.display = 'flex';
+    etiquetaInactivos.style.alignItems = 'center';
+    etiquetaInactivos.style.gap = '8px';
+    etiquetaInactivos.style.marginTop = '8px';
+    filaFiltros.append(cajaBuscador, etiquetaInactivos);
 
     const contLista = el('div');
 
@@ -77,7 +84,7 @@ export function iniciarProductos(raiz) {
     // ---- presentaciones (solo con el producto ya guardado)
     const zonaPres = el('div', 'presentaciones');
     tarjeta.append(titulo, zonaFoto, contForm, error, botones, zonaPres);
-    raiz.append(barra, contLista, tarjeta);
+    raiz.append(barra, filaFiltros, contLista, tarjeta);
 
     function construirFormulario() {
         formulario = crearFormulario([
@@ -204,6 +211,7 @@ export function iniciarProductos(raiz) {
         fila.appendChild(lado);
         zonaFoto.appendChild(fila);
     }
+
 
     // ---- presentaciones
     function dibujarPresentaciones() {
