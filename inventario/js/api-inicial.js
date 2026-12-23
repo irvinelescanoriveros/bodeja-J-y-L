@@ -1,3 +1,4 @@
+
 // inventario/js/api-inicial.js
 // ÚNICO archivo de Inventario inicial que habla con Supabase.
 import { supabase } from '../../comun/js/supabase.js';
@@ -12,14 +13,12 @@ function resultado({ data, error }) {
 export async function listarCategorias() {
     return resultado(await supabase.from('categoria').select('id, nombre').eq('activo', true).order('nombre'));
 }
-
 export async function listarMarcas() {
     return resultado(await supabase.from('marca').select('id, nombre').eq('activo', true).order('nombre'));
 }
-
 export async function listarProveedores() {
     const filas = resultado(await supabase.from('proveedor').select('id, empresa').eq('activo', true).order('empresa'));
-    return filas.filter((p) => String(p.empresa).toLowerCase() !== 'stock inicial');
+    return filas.filter((p) => String(p.empresa).toLowerCase() !== 'stock inicial');   // proveedor interno
 }
 
 // ---- crear al vuelo (solo con el nombre; el resto se completa en Catalogos)
@@ -28,11 +27,9 @@ export async function crearCategoria(nombre) {
         p_id: null, p_nombre: nombre, p_vida_util_dias: null, p_dias_aviso: null, p_activo: true
     })));
 }
-
 export async function crearMarca(nombre) {
     return Number(resultado(await supabase.rpc('guardar_marca', { p_id: null, p_nombre: nombre, p_activo: true })));
 }
-
 export async function crearProveedor(empresa) {
     return Number(resultado(await supabase.rpc('guardar_proveedor', {
         p_id: null, p_empresa: empresa, p_ruc: null, p_contacto: null, p_telefono: null,
@@ -81,7 +78,7 @@ export async function cargarProductoInicial(d) {
     }));
 }
 
-// Sube la foto normal y la miniatura (si ya existian, las reemplaza)
+// Sube la foto normal y la miniatura (si ya existían, las reemplaza)
 export async function subirFotoProducto(codigo, normal, miniatura) {
     const cubo = supabase.storage.from(BUCKET_FOTOS);
     const opciones = { contentType: 'image/jpeg', upsert: true, cacheControl: '3600' };
@@ -91,8 +88,7 @@ export async function subirFotoProducto(codigo, normal, miniatura) {
     if (b.error) throw b.error;
 }
 
-// Lotes cargados con Inventario inicial desde una fecha ("AAAA-MM-DD"), sin los anulados.
-// Peru no tiene horario de verano: la medianoche de Lima siempre es -05:00.
+// Lotes cargados con Inventario inicial desde una fecha, sin los anulados.
 export async function lotesCargados(desde) {
     return resultado(await supabase
         .from('vista_lote_inicial')
@@ -117,4 +113,13 @@ export async function corregirLote(inventarioId, d) {
 // Quita por completo un lote cargado por Inventario inicial
 export async function anularLote(inventarioId, motivo) {
     resultado(await supabase.rpc('anular_lote_inicial', { p_inventario_id: inventarioId, p_motivo: motivo }));
+}
+
+// Catálogo para entender lo que se dicta: productos activos con su categoría y marca.
+export async function listarProductosDictado() {
+    return resultado(await supabase
+        .from('producto')
+        .select('id, codigo, nombre, unidad_base, categoria(nombre), marca(nombre)')
+        .eq('activo', true)
+        .order('nombre'));
 }
