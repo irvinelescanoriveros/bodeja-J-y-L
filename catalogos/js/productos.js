@@ -9,6 +9,8 @@ import { crearFormulario } from '../../comun/js/formularios.js';
 import { crearTarjetaProducto, crearListaTarjetas } from '../../comun/js/tarjetas.js';
 import { crearImagenProducto, codigoValidoParaFoto, marcarFotoNueva, IMAGEN_REFERENCIAL } from '../../comun/js/imagenes.js';
 import { reducirImagen } from '../../comun/js/fotos.js';
+import { coincide } from '../../comun/js/busqueda.js';
+import { crearBotonVoz } from '../../comun/js/voz.js';
 import * as api from './api.js';
 
 const TIPOS = { venta: 'Para la venta', insumo: 'Insumo', producido: 'Producido' };
@@ -32,14 +34,19 @@ export function iniciarProductos(raiz) {
     btnNuevo.type = 'button';
     const buscador = document.createElement('input');
     buscador.type = 'text';
-    buscador.placeholder = 'Buscar por código o nombre';
+    buscador.placeholder = 'Buscar: nombre, marca, código…';
     buscador.setAttribute('aria-label', 'Buscar producto');
     buscador.maxLength = 60;
     const etiquetaInactivos = el('label', 'campo-ayuda');
     const chkInactivos = document.createElement('input');
     chkInactivos.type = 'checkbox';
     etiquetaInactivos.append(chkInactivos, ' Mostrar también los inactivos');
-    barra.append(btnNuevo, buscador, etiquetaInactivos);
+    const cajaBuscador = document.createElement('div');
+    cajaBuscador.className = 'buscador-voz';
+    cajaBuscador.appendChild(buscador);
+    const btnVoz = crearBotonVoz(buscador);
+    if (btnVoz) cajaBuscador.appendChild(btnVoz);
+    barra.append(btnNuevo, cajaBuscador, etiquetaInactivos);
 
     const contLista = el('div');
 
@@ -98,10 +105,10 @@ export function iniciarProductos(raiz) {
 
     // ---- lista
     function filtrados() {
-        const t = buscador.value.trim().toLowerCase();
+        const t = buscador.value;
         return estado.productos.filter((p) =>
             (chkInactivos.checked || p.activo) &&
-            (!t || p.codigo.toLowerCase().includes(t) || p.nombre.toLowerCase().includes(t)));
+            coincide(t, p.codigo, p.nombre, p.categoria && p.categoria.nombre, p.marca && p.marca.nombre));
     }
 
     function crearTarjeta(p) {

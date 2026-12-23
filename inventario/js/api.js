@@ -1,3 +1,4 @@
+
 // inventario/js/api.js
 // ÚNICO archivo de Inventario que habla con Supabase.
 import { supabase } from '../../comun/js/supabase.js';
@@ -44,10 +45,19 @@ export async function cerrarRecepcion(compraId, observacion) {
 export const LIMITE_KARDEX = 300;
 
 export async function listarStockProductos() {
-    return resultado(await supabase
+    const filas = resultado(await supabase
         .from('vista_stock_producto')
         .select('*')
         .order('producto'));
+    // La categoria y la marca solo se usan para que la busqueda encuentre "gaseosa" o "Backus".
+    const etiquetas = resultado(await supabase
+        .from('producto')
+        .select('id, categoria(nombre), marca(nombre)'));
+    const porId = new Map(etiquetas.map((e) => [e.id, e]));
+    return filas.map((f) => {
+        const e = porId.get(f.producto_id);
+        return { ...f, categoria: e && e.categoria ? e.categoria.nombre : '', marca: e && e.marca ? e.marca.nombre : '' };
+    });
 }
 
 export async function listarLotes(productoId) {

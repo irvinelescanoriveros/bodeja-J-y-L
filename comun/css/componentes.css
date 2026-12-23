@@ -118,3 +118,28 @@
 
 
 
+/* ---- Busqueda con voz ---- */
+.buscador-voz {
+    display: flex;
+    gap: var(--espacio-2);
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.buscador-voz input {
+    flex: 1;
+    min-width: 0;
+}
+
+.boton-voz {
+    min-height: 44px;
+    min-width: 48px;
+    font-size: 1.2rem;
+}
+
+.boton-voz.escuchando {
+    background: var(--color-primario-claro);
+    border-color: var(--color-primario);
+}
+

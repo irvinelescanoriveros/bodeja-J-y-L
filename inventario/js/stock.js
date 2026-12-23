@@ -1,3 +1,4 @@
+
 // inventario/js/stock.js
 // Stock por producto y por lote. Desde aqui se registran las salidas manuales
 // (consumo, uso personal, merma), los ajustes por conteo, las bajas de lote y el estante.
@@ -9,6 +10,8 @@ import { dinero, cantidad, fecha } from '../../comun/js/formato.js';
 import { crearTabla } from '../../comun/js/tablas.js';
 import { crearInsignia, ESTADOS_LOTE } from '../../comun/js/estados.js';
 import { crearTarjetaProducto, crearListaTarjetas } from '../../comun/js/tarjetas.js';
+import { coincide } from '../../comun/js/busqueda.js';
+import { crearBotonVoz } from '../../comun/js/voz.js';
 import * as api from './api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -28,10 +31,10 @@ function boton(texto, clase, accion) {
 
 // ------------------------------------------------------------------ productos
 function productosFiltrados() {
-    const texto = $('fTexto').value.trim().toLowerCase();
+    const texto = $('fTexto').value;
     const vista = $('fVista').value;
     return estado.productos.filter((p) => {
-        if (texto && !`${p.codigo} ${p.producto}`.toLowerCase().includes(texto)) return false;
+        if (!coincide(texto, p.codigo, p.producto, p.categoria, p.marca)) return false;
         if (vista === 'con_stock' && !(Number(p.stock) + Number(p.stock_defectuoso) > 0)) return false;
         if (vista === 'bajo_minimo' && !p.bajo_minimo) return false;
         return true;
@@ -179,8 +182,8 @@ async function aplicarAccion() {
 
     const id = estado.lote.id;
     const obs = $('txtObs').value.trim() || null;
-    const botonAplicar = $('btnAplicar');
-    botonAplicar.disabled = true;
+    const boton = $('btnAplicar');
+    boton.disabled = true;
     try {
         if (estado.accion === 'salida') await api.registrarSalida(id, num($('inpCantidad').value), $('selMotivo').value, obs);
         if (estado.accion === 'ajuste') await api.ajustarStock(id, num($('inpCantidad').value), obs);
@@ -191,7 +194,7 @@ async function aplicarAccion() {
     } catch (error) {
         mostrarErrorAccion(traducirError(error));
     } finally {
-        botonAplicar.disabled = false;
+        boton.disabled = false;
     }
 }
 
@@ -213,6 +216,14 @@ async function iniciar() {
 
         $('formFiltros').addEventListener('submit', (e) => { e.preventDefault(); dibujarProductos(); });
         $('fTexto').addEventListener('input', dibujarProductos);
+        const btnVoz = crearBotonVoz($('fTexto'));
+        if (btnVoz) {
+            const cuadro = $('fTexto');
+            const caja = document.createElement('div');
+            caja.className = 'buscador-voz';
+            cuadro.replaceWith(caja);
+            caja.append(cuadro, btnVoz);
+        }
         $('fVista').addEventListener('change', dibujarProductos);
         $('chkAgotados').addEventListener('change', dibujarLotes);
         $('btnAplicar').addEventListener('click', aplicarAccion);
